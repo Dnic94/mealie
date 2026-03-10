@@ -20,6 +20,7 @@ describe("useRecipeFilterFields", () => {
     expect(names).toEqual([
       "recipe_category.id",
       "tags.id",
+      "tags.tag_group_id",
       "recipe_ingredient.food.id",
       "recipe_ingredient.food.label_id",
       "tools.id",
@@ -49,6 +50,7 @@ describe("useRecipeFilterFields", () => {
 
     expect(types["recipe_category.id"]).toBe(Organizer.Category);
     expect(types["tags.id"]).toBe(Organizer.Tag);
+    expect(types["tags.tag_group_id"]).toBe(Organizer.TagGroup);
     expect(types["recipe_ingredient.food.id"]).toBe(Organizer.Food);
     expect(types["recipe_ingredient.food.label_id"]).toBe(Organizer.Label);
     expect(types["tools.id"]).toBe(Organizer.Tool);

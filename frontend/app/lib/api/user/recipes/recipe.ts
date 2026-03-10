@@ -78,6 +78,9 @@ export type RecipeSearchQuery = {
   tools?: string[];
   foods?: string[];
 
+  tagGroups?: string[];
+  requireAllTagGroups?: boolean;
+
   page?: number;
   perPage?: number;
   orderBy?: string;

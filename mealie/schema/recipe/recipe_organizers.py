@@ -95,6 +95,7 @@ class CategoryPagination(PaginationBase):
 
 class TagCreate(MealieModel):
     name: str
+    tag_group_id: UUID4 | None = None
 
 
 class TagSave(TagCreate):
@@ -102,11 +103,11 @@ class TagSave(TagCreate):
 
 
 class TagOut(OrganizerOut):
-    pass
+    tag_group_id: UUID4 | None = None
 
 
 class TagDraft(OrganizerDraft):
-    pass
+    tag_group_id: UUID4 | None = None
 
 
 class TagPagination(PaginationBase):

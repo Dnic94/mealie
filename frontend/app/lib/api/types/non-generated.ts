@@ -36,6 +36,7 @@ export type RecipeOrganizer
 export enum Organizer {
   Category = "categories",
   Tag = "tags",
+  TagGroup = "tagGroups",
   Tool = "tools",
   Food = "foods",
   Label = "labels",

@@ -34,6 +34,7 @@ from mealie.db.models.recipe.recipe import RecipeModel
 from mealie.db.models.recipe.recipe_timeline import RecipeTimelineEvent
 from mealie.db.models.recipe.shared import RecipeShareTokenModel
 from mealie.db.models.recipe.tag import Tag, recipes_to_tags
+from mealie.db.models.recipe.tag_group import TagGroup
 from mealie.db.models.recipe.tool import Tool, recipes_to_tools
 from mealie.db.models.users import LongLiveToken, User
 from mealie.db.models.users.password_reset import PasswordResetModel
@@ -68,6 +69,7 @@ from mealie.schema.recipe import RecipeCommentOut, RecipeOut
 from mealie.schema.recipe.recipe_ingredient import IngredientFoodOut, IngredientUnitOut
 from mealie.schema.recipe.recipe_organizers import CategoryOut, TagOut, ToolOut
 from mealie.schema.recipe.recipe_share_token import RecipeShareTokenOut
+from mealie.schema.recipe.recipe_tag_group import TagGroupOut
 from mealie.schema.recipe.recipe_timeline_events import RecipeTimelineEventOut
 from mealie.schema.reports.reports import ReportEntryOut, ReportOut
 from mealie.schema.user import GroupOut, LongLiveTokenInDB, PrivateUser
@@ -251,6 +253,10 @@ class RepositoryMultiPurposeLabels(GroupRepositoryGeneric[MultiPurposeLabelOut, 
         return self.get_one(to_label)
 
 
+class RepositoryTagGroups(GroupRepositoryGeneric[TagGroupOut, TagGroup]):
+    pass
+
+
 class AllRepositories:
     """
     `AllRepositories` class is the data access layer for all database actions within
@@ -315,6 +321,10 @@ class AllRepositories:
     @cached_property
     def tags(self) -> RepositoryTags:
         return RepositoryTags(self.session, PK_ID, Tag, TagOut, group_id=self.group_id)
+
+    @cached_property
+    def tag_groups(self) -> RepositoryTagGroups:
+        return RepositoryTagGroups(self.session, PK_ID, TagGroup, TagGroupOut, group_id=self.group_id)
 
     @cached_property
     def recipe_share_tokens(self) -> GroupRepositoryGeneric[RecipeShareTokenOut, RecipeShareTokenModel]:

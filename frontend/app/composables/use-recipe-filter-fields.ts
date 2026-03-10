@@ -9,6 +9,7 @@ import { useLoggedInState } from "~/composables/use-logged-in-state";
 export type RecipeFilterFieldName
   = | "recipe_category.id"
     | "tags.id"
+    | "tags.tag_group_id"
     | "recipe_ingredient.food.id"
     | "recipe_ingredient.food.label_id"
     | "tools.id"
@@ -25,6 +26,7 @@ export type RecipeFilterFieldName
 export const DEFAULT_RECIPE_MENU_FIELDS: RecipeFilterFieldName[] = [
   "recipe_category.id",
   "tags.id",
+  "tags.tag_group_id",
   "recipe_ingredient.food.id",
   "tools.id",
   "household_id",
@@ -74,6 +76,12 @@ export function useRecipeFilterFields(options: RecipeFilterFieldOptions = {}): F
       name: "tags.id",
       label: i18n.t("tag.tags"),
       type: Organizer.Tag,
+      icon: icons.tags,
+    },
+    {
+      name: "tags.tag_group_id",
+      label: i18n.t("tag.tag-groups"),
+      type: Organizer.TagGroup,
       icon: icons.tags,
     },
     {

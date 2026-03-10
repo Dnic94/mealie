@@ -22,6 +22,7 @@ export function legacyParamsToQueryFilter(query: LocationQuery): QueryFilterJSON
   const legacyFields: { param: string; requireAll?: string; attributeName: RecipeFilterFieldName }[] = [
     { param: "categories", requireAll: "requireAllCategories", attributeName: "recipe_category.id" },
     { param: "tags", requireAll: "requireAllTags", attributeName: "tags.id" },
+    { param: "tagGroups", requireAll: "requireAllTagGroups", attributeName: "tags.tag_group_id" },
     { param: "tools", requireAll: "requireAllTools", attributeName: "tools.id" },
     { param: "foods", requireAll: "requireAllFoods", attributeName: "recipe_ingredient.food.id" },
     { param: "households", attributeName: "household_id" },
@@ -49,11 +50,13 @@ export function legacyParamsToQueryFilter(query: LocationQuery): QueryFilterJSON
 const LEGACY_PARAMS = [
   "categories",
   "tags",
+  "tagGroups",
   "tools",
   "foods",
   "households",
   "requireAllCategories",
   "requireAllTags",
+  "requireAllTagGroups",
   "requireAllTools",
   "requireAllFoods",
 ];

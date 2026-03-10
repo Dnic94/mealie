@@ -42,12 +42,23 @@
           :show-add="true"
           selector-type="tags"
         />
-        <RecipeChips
-          v-else
-          :items="recipe.tags"
-          url-prefix="tags"
-          v-bind="$attrs"
-        />
+        <template v-else>
+          <div
+            v-for="(section, i) in groupedTagSections"
+            :key="section.id"
+            :class="{ 'mt-3': i > 0 }"
+          >
+            <template v-if="section.name">
+              <h3 class="mt-2">{{ section.name }}</h3>
+              <v-divider />
+            </template>
+            <RecipeChips
+              :items="section.tags"
+              url-prefix="tags"
+              v-bind="$attrs"
+            />
+          </div>
+        </template>
       </v-card-text>
     </v-card>
 
@@ -89,15 +100,44 @@
 <script setup lang="ts">
 import { usePageState } from "~/composables/recipe-page/shared-state";
 import { useStaticRoutes } from "~/composables/api";
-import type { RecipeOut } from "~/lib/api/types/recipe";
+import type { RecipeOut, TagOut } from "~/lib/api/types/recipe";
 import RecipeOrganizerSelector from "@/components/Domain/Recipe/RecipeOrganizerSelector.vue";
 import RecipeNutrition from "~/components/Domain/Recipe/RecipeNutrition.vue";
 import RecipeChips from "@/components/Domain/Recipe/RecipeChips.vue";
 import RecipeAssets from "@/components/Domain/Recipe/RecipeAssets.vue";
+import { useTagGroupStore } from "~/composables/store";
 
 const recipe = defineModel<RecipeOut>({ required: true });
 const { isEditForm, imageKey } = usePageState(recipe.value.slug);
 const { recipeImage } = useStaticRoutes();
 
 const heroImageUrl = computed(() => recipe.value.image ? recipeImage(recipe.value.id, recipe.value.image, imageKey.value) : undefined);
+
+const { store: tagGroups } = useTagGroupStore();
+
+const groupedTagSections = computed(() => {
+  // bucket tags by tagGroupId
+  const byGroup: Record<string, TagOut[]> = {};
+  for (const tag of recipe.value.tags) {
+    const key = tag.tagGroupId ?? "__ungrouped__";
+    if (!byGroup[key]) byGroup[key] = [];
+    byGroup[key].push(tag);
+  }
+
+  const sections: { id: string; name: string; color: string | null; tags: TagOut[] }[] = [];
+
+  // known groups, sorted by position
+  for (const group of [...tagGroups.value]
+    .filter(g => byGroup[g.id]?.length > 0)
+    .sort((a, b) => a.position - b.position || a.name.localeCompare(b.name))) {
+    sections.push({ id: group.id, name: group.name, color: group.color ?? null, tags: byGroup[group.id] });
+  }
+
+  // ungrouped at the end, no label
+  if (byGroup["__ungrouped__"]?.length > 0) {
+    sections.push({ id: "__ungrouped__", name: "", color: null, tags: byGroup["__ungrouped__"] });
+  }
+
+  return sections;
+});
 </script>

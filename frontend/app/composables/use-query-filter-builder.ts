@@ -323,6 +323,7 @@ export function useQueryFilterBuilder() {
     return (
       type === Organizer.Category
       || type === Organizer.Tag
+      || type === Organizer.TagGroup
       || type === Organizer.Tool
       || type === Organizer.Food
       || type === Organizer.Label
