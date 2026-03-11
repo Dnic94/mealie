@@ -45,6 +45,7 @@ export interface TagDraft {
   name: string;
   slug?: string | null;
   recipeCount?: number;
+  tagGroupId?: string | null;
 }
 export interface CategoryCreate {
   name: string;
@@ -102,6 +103,7 @@ export interface TagOut {
   name: string;
   slug: string;
   recipeCount: number;
+  tagGroupId: string | null;
 }
 export interface ToolOut {
   id: string;
@@ -611,6 +613,14 @@ export interface TagCreate {
   name: string;
   tagGroupId?: string | null;
 }
+export interface TagGroupBase {
+  name: string;
+  color?: string | null;
+  position?: number;
+  id: string;
+  groupId?: string | null;
+  slug: string;
+}
 export interface TagGroupIn {
   name: string;
   color?: string | null;
@@ -619,25 +629,29 @@ export interface TagGroupIn {
 export interface TagGroupOut {
   name: string;
   color?: string | null;
-  position: number;
-  id: string;
+  position?: number;
   groupId: string;
+  id: string;
   slug: string;
 }
-export interface TagGroupSummary extends TagGroupOut {
-  tags: TagOut[];
+export interface TagGroupSave {
+  name: string;
+  color?: string | null;
+  position?: number;
+  groupId: string;
 }
-export interface TagGroupPagination {
-  page: number;
-  perPage: number;
-  total: number;
-  totalPages: number;
-  items: TagGroupOut[];
-  next?: string | null;
-  previous?: string | null;
+export interface TagGroupSummary {
+  name: string;
+  color?: string | null;
+  position?: number;
+  id: string;
+  groupId?: string | null;
+  slug: string;
+  tags?: TagOut[];
 }
 export interface TagSave {
   name: string;
+  tagGroupId?: string | null;
   groupId: string;
 }
 export interface TagWithRecipes {
@@ -646,6 +660,7 @@ export interface TagWithRecipes {
   name: string;
   slug: string;
   recipeCount: number;
+  tagGroupId: string | null;
   recipes: RecipeSummary[];
 }
 export interface ToolCreate {

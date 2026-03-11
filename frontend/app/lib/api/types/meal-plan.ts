@@ -82,6 +82,7 @@ export interface TagOut {
   name: string;
   slug: string;
   recipeCount: number;
+  tagGroupId: string | null;
 }
 export interface ToolOut {
   id: string;

@@ -454,6 +454,7 @@ export interface TagDraft {
   name: string;
   slug?: string | null;
   recipeCount?: number;
+  tagGroupId?: string | null;
 }
 export interface ToolDraft {
   id?: string | null;
@@ -747,6 +748,7 @@ export interface TagOut {
   name: string;
   slug: string;
   recipeCount: number;
+  tagGroupId: string | null;
 }
 export interface ToolOut {
   id: string;
