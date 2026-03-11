@@ -97,6 +97,7 @@ from .recipe_suggestion import (
     RecipeSuggestionResponseItem,
     RecipeSuggestionSubstitutedFood,
 )
+from .recipe_tag_group import TagGroupBase, TagGroupIn, TagGroupOut, TagGroupPagination, TagGroupSave, TagGroupSummary
 from .recipe_timeline_events import (
     RecipeTimelineEventCreate,
     RecipeTimelineEventIn,
@@ -106,7 +107,6 @@ from .recipe_timeline_events import (
     TimelineEventImage,
     TimelineEventType,
 )
-from .recipe_tag_group import TagGroupBase, TagGroupIn, TagGroupOut, TagGroupPagination, TagGroupSave, TagGroupSummary
 from .recipe_tool import ToolWithRecipes
 from .request_helpers import RecipeDuplicate, UpdateImageResponse
 
