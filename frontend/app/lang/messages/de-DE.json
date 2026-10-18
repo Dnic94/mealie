@@ -911,7 +911,7 @@
     "cookbooks": "Kochbücher",
     "manage-users": "Benutzer",
     "site-settings": "Systemeinstellungen",
-    "tags": "Schlagwörter",
+    "tags": "Schlagwörter & -gruppen",
     "language": "Sprache",
     "maintenance": "Wartung",
     "parser": "Parser",
@@ -922,7 +922,24 @@
     "tags": "Schlagwörter",
     "create-a-tag": "Ein Schlagwort erstellen",
     "tag-name": "Name des Schlagworts",
-    "tag": "Schlagwort"
+    "tag": "Schlagwort",
+    "ungrouped": "Ohne Gruppe",
+    "tag-group": "Schlagwortgruppe",
+    "tag-groups": "Schlagwortgruppen",
+    "tag-group-name": "Name der Schlagwortgruppe",
+    "tag-group-color": "Farbe",
+    "tag-group-created": "Schlagwortgruppe erstellt",
+    "tag-group-creation-failed": "Erstellen der Schlagwortgruppe fehlgeschlagen",
+    "tag-group-deleted": "Schlagwortgruppe gelöscht",
+    "tag-group-deletion-failed": "Löschen der Schlagwortgruppe fehlgeschlagen",
+    "tag-group-update-failed": "Aktualisieren der Schlagwortgruppe fehlgeschlagen",
+    "tag-group-updated": "Schlagwortgruppe aktualisiert",
+    "create-a-tag-group": "Eine Schlagwortgruppe erstellen",
+    "tag-group-filter": "Schlagwortgruppen-Filter",
+    "no-tag-groups": "Noch keine Schlagwortgruppen vorhanden.",
+    "no-tags-in-group": "Noch keine Schlagwörter in dieser Gruppe",
+    "tag-group-position": "Position",
+    "tag-count": "Anzahl Schlagwörter"
   },
   "tool": {
     "tools": "Utensilien",
@@ -1152,7 +1169,14 @@
       "merge-dialog-text": "Beim Zusammenführen werden Quell- und Ziel-Schlagwort zu einem einzigen Schlagwort vereint. Das Quell-Schlagwort wird gelöscht und alle Verweise darauf werden auf das Ziel-Schlagwort umgestellt.",
       "merge-tag-example": "Zusammenführen von {tag1} in {tag2}",
       "delete-unused-confirm": "Dieses ungenutzte Schlagwort löschen? Diese Aktion kann nicht rückgängig gemacht werden. | {count} ungenutzte Schlagwörter löschen? Diese Aktion kann nicht rückgängig gemacht werden.",
-      "no-unused-tags": "Keine ungenutzten Schlagwörter zum Löschen"
+      "no-unused-tags": "Keine ungenutzten Schlagwörter zum Löschen",
+      "assign-tag-group": "Schlagwortgruppe zuweisen",
+      "tag-group-overwrite-warning": "Hiermit wird die ausgewählte Schlagwortgruppe allen ausgewählten Schlagwörtern zugewiesen und möglicherweise bestehende Gruppenzuordnungen werden überschrieben."
+    },
+    "tag-groups": {
+      "new-tag-group": "Neue Schlagwortgruppe",
+      "edit-tag-group": "Schlagwortgruppe bearbeiten",
+      "tag-group-data": "Schlagwortgruppen-Daten"
     },
     "tools": {
       "new-tool": "Neues Utensil",

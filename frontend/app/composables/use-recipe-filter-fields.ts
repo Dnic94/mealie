@@ -82,7 +82,7 @@ export function useRecipeFilterFields(options: RecipeFilterFieldOptions = {}): F
       name: "tags.tag_group_id",
       label: i18n.t("tag.tag-groups"),
       type: Organizer.TagGroup,
-      icon: icons.tags,
+      icon: icons.tagGroups,
     },
     {
       name: "recipe_ingredient.food.id",
