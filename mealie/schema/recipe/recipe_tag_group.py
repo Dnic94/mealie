@@ -17,6 +17,10 @@ class TagGroupIn(MealieModel):
     name: str
     color: str | None = None
     position: int = 0
+    required: bool = False
+    """A recipe must keep at least one tag from this group."""
+    single_choice: bool = False
+    """A recipe can have at most one tag from this group."""
 
     @field_validator("color")
     @classmethod
@@ -40,6 +44,10 @@ class TagGroupOut(MealieOutModel):
     slug: str
     color: str | None = None
     position: int = 0
+    required: bool = False
+    """A recipe must keep at least one tag from this group."""
+    single_choice: bool = False
+    """A recipe can have at most one tag from this group."""
 
     _searchable_properties: ClassVar[list[str]] = ["name"]
     model_config = ConfigDict(from_attributes=True)

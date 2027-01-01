@@ -69,7 +69,7 @@ from mealie.schema.recipe import RecipeCommentOut, RecipeOut
 from mealie.schema.recipe.recipe_ingredient import IngredientFoodOut, IngredientUnitOut
 from mealie.schema.recipe.recipe_organizers import CategoryOut, TagOut, ToolOut
 from mealie.schema.recipe.recipe_share_token import RecipeShareTokenOut
-from mealie.schema.recipe.recipe_tag_group import TagGroupOut
+from mealie.schema.recipe.recipe_tag_group import TagGroupOut, TagGroupSummary
 from mealie.schema.recipe.recipe_timeline_events import RecipeTimelineEventOut
 from mealie.schema.reports.reports import ReportEntryOut, ReportOut
 from mealie.schema.user import GroupOut, LongLiveTokenInDB, PrivateUser
@@ -254,7 +254,15 @@ class RepositoryMultiPurposeLabels(GroupRepositoryGeneric[MultiPurposeLabelOut, 
 
 
 class RepositoryTagGroups(GroupRepositoryGeneric[TagGroupOut, TagGroup]):
-    pass
+    def get_with_rules(self) -> list[TagGroupSummary]:
+        """Returns the tag groups that restrict which tags a recipe can have, with their tags."""
+        stmt = (
+            self._query(override_schema=TagGroupSummary)
+            .filter(TagGroup.required | TagGroup.single_choice)
+            .filter_by(**self._filter_builder())
+            .order_by(TagGroup.position, TagGroup.name)
+        )
+        return [TagGroupSummary.model_validate(x) for x in self.session.execute(stmt).unique().scalars().all()]
 
 
 class AllRepositories:

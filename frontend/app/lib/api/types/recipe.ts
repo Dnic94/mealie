@@ -617,6 +617,8 @@ export interface TagGroupIn {
   name: string;
   color?: string | null;
   position?: number;
+  required?: boolean;
+  singleChoice?: boolean;
 }
 export interface TagGroupOut {
   id: string;
@@ -625,11 +627,15 @@ export interface TagGroupOut {
   slug: string;
   color: string | null;
   position: number;
+  required: boolean;
+  singleChoice: boolean;
 }
 export interface TagGroupSave {
   name: string;
   color?: string | null;
   position?: number;
+  required?: boolean;
+  singleChoice?: boolean;
   groupId: string;
 }
 export interface TagGroupSummary {
@@ -639,6 +645,8 @@ export interface TagGroupSummary {
   slug: string;
   color: string | null;
   position: number;
+  required: boolean;
+  singleChoice: boolean;
   tags: TagOut[];
 }
 export interface TagSave {

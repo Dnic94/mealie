@@ -23,6 +23,12 @@ class TagGroup(SqlAlchemyBase, BaseMixins):
     slug: FilterableColumn[str] = mapped_column(sa.String, index=True, nullable=False)
     color: FilterableColumn[str | None] = mapped_column(sa.String, nullable=True)
     position: FilterableColumn[int] = mapped_column(sa.Integer, default=0, nullable=False)
+    required: FilterableColumn[bool] = mapped_column(
+        sa.Boolean, default=False, server_default=sa.false(), nullable=False
+    )
+    single_choice: FilterableColumn[bool] = mapped_column(
+        sa.Boolean, default=False, server_default=sa.false(), nullable=False
+    )
 
     group: Mapped[Group] = orm.relationship("Group", back_populates="tag_groups", foreign_keys=[group_id])
     tags: Mapped[list[Tag]] = orm.relationship("Tag", back_populates="tag_group")
@@ -38,3 +44,5 @@ class TagGroup(SqlAlchemyBase, BaseMixins):
         self.slug = slugify(self.name)
         self.color = kwargs.get("color")
         self.position = kwargs.get("position", 0)
+        self.required = kwargs.get("required", False)
+        self.single_choice = kwargs.get("single_choice", False)

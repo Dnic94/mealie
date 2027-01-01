@@ -38,6 +38,7 @@
         <RecipeOrganizerSelector
           v-if="isEditForm"
           v-model="recipe.tags"
+          :input-attrs="{ rules: [requiredRule, singleChoiceRule] }"
           :return-object="true"
           :show-add="true"
           selector-type="tags"
@@ -107,7 +108,7 @@ import RecipeOrganizerSelector from "@/components/Domain/Recipe/RecipeOrganizerS
 import RecipeNutrition from "~/components/Domain/Recipe/RecipeNutrition.vue";
 import RecipeChips from "@/components/Domain/Recipe/RecipeChips.vue";
 import RecipeAssets from "@/components/Domain/Recipe/RecipeAssets.vue";
-import { useViewedTagGroupStore } from "~/composables/store";
+import { useTagGroupRules } from "~/composables/use-tag-group-rules";
 
 const recipe = defineModel<RecipeOut>({ required: true });
 const { isEditForm, imageKey } = usePageState(recipe.value.slug);
@@ -115,7 +116,7 @@ const { recipeImage } = useStaticRoutes();
 
 const heroImageUrl = computed(() => recipe.value.image ? recipeImage(recipe.value.id, recipe.value.image, imageKey.value) : undefined);
 
-const { store: tagGroups } = useViewedTagGroupStore();
+const { tagGroups, requiredRule, singleChoiceRule } = useTagGroupRules();
 
 const groupedTagSections = computed(() => {
   // bucket tags by tagGroupId

@@ -25,6 +25,8 @@ export const useTagGroupData = function () {
     slug: "",
     color: null,
     position: 0,
+    required: false,
+    singleChoice: false,
   });
 };
 

@@ -25,14 +25,19 @@
       :submit-text="$t('general.submit')"
       :can-submit="dialog.mode != MODES.delete"
       :can-delete="dialog.mode == MODES.delete"
+      :submit-disabled="dialog.mode == MODES.tag && singleChoiceRule(toSetTags) !== true"
       @submit="dialog.callback"
       @delete="dialog.callback"
     >
       <v-card-text v-if="dialog.mode == MODES.tag">
         <RecipeOrganizerSelector
           v-model="toSetTags"
+          :input-attrs="{ rules: [singleChoiceRule] }"
           selector-type="tags"
         />
+        <p v-if="replacingGroups" class="text-body-2 mt-2">
+          {{ $t('tag.single-choice-replaces', { name: replacingGroups }) }}
+        </p>
       </v-card-text>
       <v-card-text v-else-if="dialog.mode == MODES.category">
         <RecipeOrganizerSelector
@@ -244,7 +249,8 @@ import RecipeDataTable from "~/components/Domain/Recipe/RecipeDataTable.vue";
 import RecipeOrganizerSelector from "~/components/Domain/Recipe/RecipeOrganizerSelector.vue";
 import { useUserApi } from "~/composables/api";
 import { useRecipes, allRecipes } from "~/composables/recipes";
-import type { RecipeSettings, RecipeSummary } from "~/lib/api/types/recipe";
+import { useTagGroupRules } from "~/composables/use-tag-group-rules";
+import type { RecipeSettings, RecipeSummary, TagOut } from "~/lib/api/types/recipe";
 import GroupExportData from "~/components/Domain/Group/GroupExportData.vue";
 import type { GroupDataExport } from "~/lib/api/types/group";
 import type { MenuItem } from "~/components/global/BaseOverflowButton.vue";
@@ -390,7 +396,15 @@ async function exportSelected() {
   refreshExports();
 }
 
-const toSetTags = ref([]);
+const toSetTags = ref<TagOut[]>([]);
+const { tagGroups, singleChoiceRule } = useTagGroupRules();
+
+const replacingGroups = computed(() =>
+  tagGroups.value
+    .filter(group => group.singleChoice && toSetTags.value.some(tag => tag.tagGroupId === group.id))
+    .map(group => group.name)
+    .join(", "),
+);
 
 async function tagSelected() {
   loading.value = true;
