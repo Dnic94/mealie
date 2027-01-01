@@ -459,6 +459,17 @@ class RepositoryRecipes(RecipeSuggestionMixin, HouseholdRepositoryGeneric[Recipe
         entry = self._lock_and_load(match_value, match_key=match_key)
         return self._update_locked(entry, new_data)
 
+    def matching_ids(self, query_filter: str) -> sa.Select[tuple[UUID]]:
+        """
+        A select of the ids of all recipes that match the query filter, for use as a subquery.
+
+        It never correlates to an enclosing query, so it also works inside a query on recipes.
+        """
+        query = sa.select(self.model.id).filter(self.model.household_id.is_not(None))
+        query = query.filter_by(**self._filter_builder())
+        query = QueryFilterBuilder(query_filter).filter_query(query, self.model, self.column_aliases)
+        return query.correlate(None)
+
     def page_all(  # type: ignore
         self,
         pagination: PaginationQuery,

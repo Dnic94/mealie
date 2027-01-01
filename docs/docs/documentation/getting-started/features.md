@@ -105,6 +105,16 @@ You can still use **I Made This** on a recipe. The switch does not change your m
 
 The meal planner has the concept of plan rules. These offer a flexible way to use your organizers to customize how a random recipe is inserted into your meal plan. You can set rules to restrict the pool of recipes based on the Tags and/or Categories of a recipe, or on its ingredients. Ingredients can be matched by their Food Label as well, so a "fish day" only takes one rule instead of a list of every fish you cook with. Additionally, since meal plans have a Breakfast, Lunch, Dinner, and Snack labels, you can specifically set a rule to be active for a **specific meal type** or even a **specific day of the week.**
 
+### Weekly Quotas
+
+Quotas set how many meals per week should match a recipe filter, such as at least two with the tag "Fish" and at most two with the tag "Meat". You can filter by Tags, Tag Groups, and every other field that rules support. A quota can count all meals or only one meal type. To add quotas, open **Meal Planner → Settings**.
+
+- Random meals use recipes for a quota below its minimum first. If no recipe matches your rules and that quota, Mealie picks any other allowed recipe.
+- Random meals never go over a maximum.
+- You can always add a recipe yourself. The planner shows the count for each week and marks a quota that is below its minimum or above its maximum.
+
+Weeks start on the **First day of the week** from your household preferences.
+
 [Planner Settings Demo](https://demo.mealie.io/household/mealplan/settings){ .md-button .md-button--primary }
 
 ### Calendar Feed

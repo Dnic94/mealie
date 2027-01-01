@@ -127,12 +127,15 @@
         </div>
       </div>
     </section>
+
+    <GroupMealPlanQuotaSettings class="mt-10" />
   </v-container>
 </template>
 
 <script setup lang="ts">
 import { useUserApi } from "~/composables/api";
 import type { PlanRulesCreate, PlanRulesOut } from "~/lib/api/types/meal-plan";
+import GroupMealPlanQuotaSettings from "~/components/Domain/Household/GroupMealPlanQuotaSettings.vue";
 import GroupMealPlanRuleForm from "~/components/Domain/Household/GroupMealPlanRuleForm.vue";
 import { useHouseholdSelf } from "~/composables/use-households";
 import { alert } from "~/composables/use-toast";

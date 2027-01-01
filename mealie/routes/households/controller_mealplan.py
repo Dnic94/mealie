@@ -28,6 +28,7 @@ from mealie.services.event_bus_service.event_types import (
     EventOperation,
     EventTypes,
 )
+from mealie.services.household_services.mealplan_quota_service import MealPlanQuotaService
 from mealie.services.query_filter.builder import QueryFilterBuilder
 
 router = APIRouter(prefix="/households/mealplans", tags=["Households: Meal Plans"])
@@ -50,6 +51,10 @@ class GroupMealplanController(BaseCrudController):
     def group_recipes(self):
         # Entries may reference recipes from any household in the group, so the household-scoped repo is too narrow.
         return get_repositories(self.session, group_id=self.group_id, household_id=None).recipes
+
+    @cached_property
+    def quota_service(self) -> MealPlanQuotaService:
+        return MealPlanQuotaService(self.session, self.user, self.household)
 
     def _require_group_recipe(self, recipe_id: UUID | None) -> None:
         if recipe_id is not None and self.group_recipes.get_one(recipe_id, "id") is None:
@@ -83,13 +88,21 @@ class GroupMealplanController(BaseCrudController):
         )
 
     def _get_random_recipes_from_mealplan(
-        self, plan_date: date, entry_type: PlanEntryType, limit: int = 1, end_date: date | None = None
+        self,
+        plan_date: date,
+        entry_type: PlanEntryType,
+        limit: int = 1,
+        end_date: date | None = None,
+        replace_entry_id: int | None = None,
     ) -> list[RecipeOut]:
         """
         Gets rules for a mealplan and returns a list of random recipes based on the rules.
         May return zero recipes if no recipes match the filter criteria.
 
         Recipes from all households are included unless the rules specify a household filter.
+
+        Recipes that would exceed a weekly quota are never returned. While a quota is below its minimum,
+        recipes that count towards it are preferred over all others.
         """
 
         # date range entries (e.g. a week) aren't on a specific weekday, so only rules for all days apply to them
@@ -100,16 +113,21 @@ class GroupMealplanController(BaseCrudController):
         ).recipes.by_user(self.user.id)
 
         qf_string = QueryFilterBuilder.combine_filters(*[rule.query_filter_string for rule in rules])
-        recipes_data = cross_household_recipes.page_all(
-            pagination=PaginationQuery(
-                page=1,
-                per_page=limit,
-                query_filter=qf_string,
-                order_by="random",
-                pagination_seed=self.repo._random_seed(),
-            )
+        pagination = PaginationQuery(
+            page=1,
+            per_page=limit,
+            query_filter=qf_string,
+            order_by="random",
+            pagination_seed=self.repo._random_seed(),
         )
-        return recipes_data.items
+
+        quota_filters = self.quota_service.get_recipe_filters(plan_date, entry_type, replace_entry_id)
+        for quota_filter in quota_filters:
+            recipes = cross_household_recipes.page_all(pagination=pagination, extra_filter=quota_filter).items
+            if recipes:
+                return recipes
+
+        return []
 
     @router.get("", response_model=PlanEntryPagination)
     def get_all(
@@ -174,13 +192,15 @@ class GroupMealplanController(BaseCrudController):
     def create_random_meal(self, data: RandomPlanEntryCreate):
         """
         `create_random_meal` is a route that provides the randomized functionality for meal planners.
-        It operates by following the rules set out in the household's meal plan settings. If no settings
-        are set, it will return any random meal.
+        It operates by following the rules and weekly quotas set out in the household's meal plan settings.
+        If no settings are set, it will return any random meal.
 
         Refer to the meal plan settings routes for more information on how rules can be applied
         to the random meal selector.
         """
-        random_recipes = self._get_random_recipes_from_mealplan(data.date, data.entry_type, end_date=data.end_date)
+        random_recipes = self._get_random_recipes_from_mealplan(
+            data.date, data.entry_type, end_date=data.end_date, replace_entry_id=data.replace_entry_id
+        )
         if not random_recipes:
             raise not_found(self.t("mealplan.no-recipes-match-your-rules"))
 

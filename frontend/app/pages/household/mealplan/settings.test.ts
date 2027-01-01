@@ -18,6 +18,7 @@ vi.mock("~/composables/api", () => ({
   useUserApi: () => ({ households: mocks, mealplanRules: { getAll: mocks.getRules } }),
 }));
 vi.mock("~/composables/use-toast", () => ({ alert: { error: mocks.error, success: mocks.success } }));
+vi.mock("~/components/Domain/Household/GroupMealPlanQuotaSettings.vue", () => ({ default: { template: "<div />" } }));
 vi.mock("~/components/Domain/Household/GroupMealPlanRuleForm.vue", () => ({ default: { template: "<form />" } }));
 
 const user = ref(makeUser());

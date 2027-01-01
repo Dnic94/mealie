@@ -109,6 +109,10 @@ households_mealplans = "/api/households/mealplans"
 """`/api/households/mealplans`"""
 households_mealplans_ical = "/api/households/mealplans/ical"
 """`/api/households/mealplans/ical`"""
+households_mealplans_quotas = "/api/households/mealplans/quotas"
+"""`/api/households/mealplans/quotas`"""
+households_mealplans_quotas_status = "/api/households/mealplans/quotas/status"
+"""`/api/households/mealplans/quotas/status`"""
 households_mealplans_random = "/api/households/mealplans/random"
 """`/api/households/mealplans/random`"""
 households_mealplans_reorder = "/api/households/mealplans/reorder"
@@ -447,6 +451,11 @@ def households_mealplans_ical_token(token):
 def households_mealplans_item_id(item_id):
     """`/api/households/mealplans/{item_id}`"""
     return f"{prefix}/households/mealplans/{item_id}"
+
+
+def households_mealplans_quotas_item_id(item_id):
+    """`/api/households/mealplans/quotas/{item_id}`"""
+    return f"{prefix}/households/mealplans/quotas/{item_id}"
 
 
 def households_mealplans_rules_item_id(item_id):

@@ -6,11 +6,12 @@
 */
 
 export type PlanEntryType = "breakfast" | "lunch" | "dinner" | "side" | "snack" | "drink" | "dessert";
-export type PlanRulesDay = "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday" | "unset";
 export type PlanRulesType = "breakfast" | "lunch" | "dinner" | "side" | "snack" | "drink" | "dessert" | "unset";
 export type LogicalOperator = "AND" | "OR";
 export type RelationalKeyword = "IS" | "IS NOT" | "IN" | "NOT IN" | "CONTAINS ALL" | "LIKE" | "NOT LIKE";
 export type RelationalOperator = "=" | "<>" | ">" | "<" | ">=" | "<=";
+export type PlanQuotaState = "below" | "met" | "above";
+export type PlanRulesDay = "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday" | "unset";
 
 export interface MealPlanICalTokenOut {
   householdId: string;
@@ -120,15 +121,19 @@ export interface PlanEntryUpdate {
   groupId: string;
   userId: string;
 }
-export interface PlanRulesCreate {
-  day?: PlanRulesDay;
+export interface PlanQuotaCreate {
+  name: string;
   entryType?: PlanRulesType;
-  queryFilterString?: string;
+  queryFilterString: string;
+  minCount?: number | null;
+  maxCount?: number | null;
 }
-export interface PlanRulesOut {
-  day: PlanRulesDay;
+export interface PlanQuotaOut {
+  name: string;
   entryType: PlanRulesType;
   queryFilterString: string;
+  minCount: number | null;
+  maxCount: number | null;
   groupId: string;
   householdId: string;
   id: string;
@@ -146,6 +151,42 @@ export interface QueryFilterJSONPart {
   value?: string | string[] | null;
   [k: string]: unknown;
 }
+export interface PlanQuotaSave {
+  name: string;
+  entryType?: PlanRulesType;
+  queryFilterString: string;
+  minCount?: number | null;
+  maxCount?: number | null;
+  groupId: string;
+  householdId: string;
+}
+export interface PlanQuotaStatusOut {
+  quotaId: string;
+  name: string;
+  minCount: number | null;
+  maxCount: number | null;
+  count: number;
+  state: PlanQuotaState;
+}
+export interface PlanQuotaWeekOut {
+  startDate: string;
+  endDate: string;
+  quotas: PlanQuotaStatusOut[];
+}
+export interface PlanRulesCreate {
+  day?: PlanRulesDay;
+  entryType?: PlanRulesType;
+  queryFilterString?: string;
+}
+export interface PlanRulesOut {
+  day: PlanRulesDay;
+  entryType: PlanRulesType;
+  queryFilterString: string;
+  groupId: string;
+  householdId: string;
+  id: string;
+  queryFilter: QueryFilterJSON;
+}
 export interface PlanRulesSave {
   day?: PlanRulesDay;
   entryType?: PlanRulesType;
@@ -157,5 +198,6 @@ export interface RandomPlanEntryCreate {
   date: string;
   endDate?: string | null;
   entryType?: PlanEntryType;
+  replaceEntryId?: number | null;
 }
 export interface MealieOutModel {}
