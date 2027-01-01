@@ -5,7 +5,7 @@ from pydantic import UUID4
 
 from mealie.routes._base import BaseCrudController, controller
 from mealie.routes._base.mixins import HttpRepo
-from mealie.routes._base.permissions import Perm, require
+from mealie.routes._base.permissions import Perm, not_found, require
 from mealie.schema import mapper
 from mealie.schema.recipe import TagWithRecipes
 from mealie.schema.recipe.recipe_organizers import OrganizerMerge, TagCreate, TagOut, TagPagination, TagSave
@@ -25,6 +25,11 @@ class TagController(BaseCrudController):
     @cached_property
     def mixins(self):
         return HttpRepo(self.repo, self.logger)
+
+    def _check_tag_group(self, tag: TagCreate) -> None:
+        # The repo is scoped to the current group, so a tag group from another group is not found.
+        if tag.tag_group_id and not self.repos.tag_groups.get_one(tag.tag_group_id):
+            raise not_found("Tag group not found.")
 
     @router.get("", response_model=TagPagination)
     def get_all(self, q: PaginationQuery = Depends(PaginationQuery), search: str | None = None):
@@ -67,6 +72,7 @@ class TagController(BaseCrudController):
     @router.post("", response_model=TagOut, status_code=201, dependencies=[require(Perm.GROUP_ORGANIZE)])
     def create_one(self, tag: TagCreate):
         """Creates a Tag in the database"""
+        self._check_tag_group(tag)
         save_data = mapper.cast(tag, TagSave, group_id=self.group_id)
         new_tag = self.mixins.create_one(save_data)
 
@@ -88,6 +94,7 @@ class TagController(BaseCrudController):
     @router.put("/{item_id}", response_model=TagWithRecipes, dependencies=[require(Perm.GROUP_ORGANIZE)])
     def update_one(self, item_id: UUID4, new_tag: TagCreate):
         """Updates an existing Tag in the database"""
+        self._check_tag_group(new_tag)
         save_data = mapper.cast(new_tag, TagSave, group_id=self.group_id)
         tag = self.repo.update(item_id, save_data)
 

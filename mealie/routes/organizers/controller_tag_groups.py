@@ -27,7 +27,7 @@ class TagGroupController(BaseCrudController):
 
     @cached_property
     def mixins(self):
-        return HttpRepo(self.repo, self.logger)
+        return HttpRepo(self.repo, self.logger, self.registered_exceptions, self.t("generic.server-error"))
 
     @router.get("", response_model=TagGroupPagination)
     async def get_all(self, q: PaginationQuery = Depends(PaginationQuery), search: str | None = None):
@@ -52,13 +52,13 @@ class TagGroupController(BaseCrudController):
     def create_one(self, tag_group: TagGroupIn):
         """Creates a new Tag Group"""
         save_data = mapper.cast(tag_group, TagGroupSave, group_id=self.group_id)
-        return self.repo.create(save_data)
+        return self.mixins.create_one(save_data)
 
     @router.put("/{item_id}", response_model=TagGroupOut, dependencies=[require(Perm.GROUP_ORGANIZE)])
     def update_one(self, item_id: UUID4, tag_group: TagGroupIn):
         """Updates an existing Tag Group"""
         save_data = mapper.cast(tag_group, TagGroupSave, group_id=self.group_id)
-        return self.repo.update(item_id, save_data)
+        return self.mixins.update_one(save_data, item_id)
 
     @router.delete("/{item_id}", status_code=status.HTTP_204_NO_CONTENT, dependencies=[require(Perm.GROUP_ORGANIZE)])
     def delete_one(self, item_id: UUID4):

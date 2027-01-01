@@ -1,17 +1,32 @@
 from __future__ import annotations
 
-from pydantic import UUID4, ConfigDict
+import re
+from typing import ClassVar
+
+from pydantic import UUID4, ConfigDict, field_validator
 from sqlalchemy.orm.interfaces import LoaderOption
 
 from mealie.schema._mealie import MealieModel
 from mealie.schema._mealie.mealie_model import MealieOutModel
 from mealie.schema.response.pagination import PaginationBase
 
+HEX_COLOR = re.compile(r"#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})")
+
 
 class TagGroupIn(MealieModel):
     name: str
     color: str | None = None
     position: int = 0
+
+    @field_validator("color")
+    @classmethod
+    def validate_color(cls, v: str | None) -> str | None:
+        v = (v or "").strip()
+        if not v:
+            return None
+        if not HEX_COLOR.fullmatch(v):
+            raise ValueError("color must be a hex value such as #4CAF50")
+        return v
 
 
 class TagGroupSave(TagGroupIn):
@@ -25,6 +40,8 @@ class TagGroupOut(MealieOutModel):
     slug: str
     color: str | None = None
     position: int = 0
+
+    _searchable_properties: ClassVar[list[str]] = ["name"]
     model_config = ConfigDict(from_attributes=True)
 
 

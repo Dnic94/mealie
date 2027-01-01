@@ -167,6 +167,7 @@
       </v-toolbar-title>
       <v-spacer />
       <BaseButton
+        v-if="canOrganize"
         create
         secondary
         :text="$t('tag.tag-group')"
@@ -174,6 +175,7 @@
         @click="openCreateGroupDialog"
       />
       <BaseButton
+        v-if="canOrganize"
         create
         :text="$t('tag.tag')"
         @click="openCreateTagDialog()"
@@ -213,6 +215,7 @@
             </v-chip>
           </div>
           <v-btn
+            v-if="canOrganize"
             icon
             variant="text"
             size="small"
@@ -222,6 +225,7 @@
             <v-icon>{{ $globals.icons.createAlt }}</v-icon>
           </v-btn>
           <ContextMenu
+            v-if="canOrganize"
             :items="[groupPresets.edit, groupPresets.delete]"
             @edit="openUpdateGroupDialog(group)"
             @delete="openDeleteGroupDialog(group)"
@@ -258,6 +262,7 @@
                   {{ tag.recipeCount }}
                 </v-chip>
                 <ContextMenu
+                  v-if="canOrganize"
                   :items="[presets.delete, presets.edit]"
                   @delete="openDeleteTagDialog(tag)"
                   @edit="openUpdateTagDialog(tag)"
@@ -315,6 +320,7 @@
                 {{ tag.recipeCount }}
               </v-chip>
               <ContextMenu
+                v-if="canOrganize"
                 :items="[presets.delete, presets.edit]"
                 @delete="openDeleteTagDialog(tag)"
                 @edit="openUpdateTagDialog(tag)"
@@ -347,6 +353,7 @@ definePageMeta({
 const i18n = useI18n();
 const auth = useMealieAuth();
 const route = useRoute();
+const canOrganize = computed(() => !!auth.user.value?.canOrganize);
 const groupSlug = computed(() => route.params.groupSlug as string || auth.user.value?.groupSlug || "");
 
 useSeoMeta({ title: i18n.t("sidebar.tags") });

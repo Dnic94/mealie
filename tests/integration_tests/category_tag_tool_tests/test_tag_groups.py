@@ -7,6 +7,9 @@ Tests cover:
 - Recipe filter: ?tagGroups=<id> (OR mode) and ?tagGroups=<id>&requireAllTagGroups=true (AND mode)
 """
 
+from uuid import uuid4
+
+import pytest
 from fastapi.testclient import TestClient
 
 from tests.utils import api_routes
@@ -449,3 +452,64 @@ def test_public_tag_groups(api_client: TestClient, unique_user: TestUser) -> Non
     response = api_client.get(api_routes.explore_groups_group_slug_organizers_tag_groups(group.slug))
     assert response.status_code == 200
     assert group_id in {item["id"] for item in response.json()["items"]}
+
+
+# ==============================================================================
+# Validation
+
+
+def test_tag_group_duplicate_name_conflicts(api_client: TestClient, unique_user: TestUser) -> None:
+    data = {"name": random_string(10)}
+    other = {"name": random_string(10)}
+    assert api_client.post(TAG_GROUPS_BASE, json=data, headers=unique_user.token).status_code == 201
+    response = api_client.post(TAG_GROUPS_BASE, json=other, headers=unique_user.token)
+    assert response.status_code == 201
+
+    assert api_client.post(TAG_GROUPS_BASE, json=data, headers=unique_user.token).status_code == 409
+    response = api_client.put(tag_groups_item(response.json()["id"]), json=data, headers=unique_user.token)
+    assert response.status_code == 409
+
+
+def test_tag_group_update_unknown_id(api_client: TestClient, unique_user: TestUser) -> None:
+    response = api_client.put(tag_groups_item(str(uuid4())), json={"name": random_string()}, headers=unique_user.token)
+    assert response.status_code == 404
+
+
+def test_tag_group_search(api_client: TestClient, unique_user: TestUser) -> None:
+    names = [random_string(20), random_string(20)]
+    for name in names:
+        api_client.post(TAG_GROUPS_BASE, json={"name": name}, headers=unique_user.token)
+
+    response = api_client.get(TAG_GROUPS_BASE, params={"search": names[0]}, headers=unique_user.token)
+    assert response.status_code == 200
+    assert [item["name"] for item in response.json()["items"]] == [names[0]]
+
+
+@pytest.mark.parametrize("color", ["notacolor", "#12", "#12345", "red; background: url(x)"])
+def test_tag_group_rejects_invalid_color(api_client: TestClient, unique_user: TestUser, color: str) -> None:
+    data = {"name": random_string(10), "color": color}
+    assert api_client.post(TAG_GROUPS_BASE, json=data, headers=unique_user.token).status_code == 422
+
+
+@pytest.mark.parametrize("color, expected", [("#abc", "#abc"), ("#4CAF50FF", "#4CAF50FF"), ("", None), (None, None)])
+def test_tag_group_accepts_valid_color(
+    api_client: TestClient, unique_user: TestUser, color: str | None, expected: str | None
+) -> None:
+    data = {"name": random_string(10), "color": color}
+    response = api_client.post(TAG_GROUPS_BASE, json=data, headers=unique_user.token)
+    assert response.status_code == 201
+    assert response.json()["color"] == expected
+
+
+def test_tag_rejects_tag_group_of_other_group(
+    api_client: TestClient, unique_user: TestUser, unique_user_fn_scoped: TestUser
+) -> None:
+    other = unique_user_fn_scoped
+    response = api_client.post(TAG_GROUPS_BASE, json={"name": random_string(10)}, headers=unique_user.token)
+    foreign_id = response.json()["id"]
+
+    data = {"name": random_string(10), "tagGroupId": foreign_id}
+    assert api_client.post(TAGS_BASE, json=data, headers=other.token).status_code == 404
+
+    tag = api_client.post(TAGS_BASE, json={"name": data["name"]}, headers=other.token).json()
+    assert api_client.put(tags_item(tag["id"]), json=data, headers=other.token).status_code == 404
