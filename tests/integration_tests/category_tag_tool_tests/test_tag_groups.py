@@ -7,6 +7,9 @@ Tests cover:
 - Recipe filter: ?tagGroups=<id> (OR mode) and ?tagGroups=<id>&requireAllTagGroups=true (AND mode)
 """
 
+from uuid import uuid4
+
+import pytest
 from fastapi.testclient import TestClient
 
 from tests.utils import api_routes
@@ -449,3 +452,187 @@ def test_public_tag_groups(api_client: TestClient, unique_user: TestUser) -> Non
     response = api_client.get(api_routes.explore_groups_group_slug_organizers_tag_groups(group.slug))
     assert response.status_code == 200
     assert group_id in {item["id"] for item in response.json()["items"]}
+
+
+# ==============================================================================
+# Validation
+
+
+def test_tag_group_duplicate_name_conflicts(api_client: TestClient, unique_user: TestUser) -> None:
+    data = {"name": random_string(10)}
+    other = {"name": random_string(10)}
+    assert api_client.post(TAG_GROUPS_BASE, json=data, headers=unique_user.token).status_code == 201
+    response = api_client.post(TAG_GROUPS_BASE, json=other, headers=unique_user.token)
+    assert response.status_code == 201
+
+    assert api_client.post(TAG_GROUPS_BASE, json=data, headers=unique_user.token).status_code == 409
+    response = api_client.put(tag_groups_item(response.json()["id"]), json=data, headers=unique_user.token)
+    assert response.status_code == 409
+
+
+def test_tag_group_update_unknown_id(api_client: TestClient, unique_user: TestUser) -> None:
+    response = api_client.put(tag_groups_item(str(uuid4())), json={"name": random_string()}, headers=unique_user.token)
+    assert response.status_code == 404
+
+
+def test_tag_group_search(api_client: TestClient, unique_user: TestUser) -> None:
+    names = [random_string(20), random_string(20)]
+    for name in names:
+        api_client.post(TAG_GROUPS_BASE, json={"name": name}, headers=unique_user.token)
+
+    response = api_client.get(TAG_GROUPS_BASE, params={"search": names[0]}, headers=unique_user.token)
+    assert response.status_code == 200
+    assert [item["name"] for item in response.json()["items"]] == [names[0]]
+
+
+@pytest.mark.parametrize("color", ["notacolor", "#12", "#12345", "red; background: url(x)"])
+def test_tag_group_rejects_invalid_color(api_client: TestClient, unique_user: TestUser, color: str) -> None:
+    data = {"name": random_string(10), "color": color}
+    assert api_client.post(TAG_GROUPS_BASE, json=data, headers=unique_user.token).status_code == 422
+
+
+@pytest.mark.parametrize("color, expected", [("#abc", "#abc"), ("#4CAF50FF", "#4CAF50FF"), ("", None), (None, None)])
+def test_tag_group_accepts_valid_color(
+    api_client: TestClient, unique_user: TestUser, color: str | None, expected: str | None
+) -> None:
+    data = {"name": random_string(10), "color": color}
+    response = api_client.post(TAG_GROUPS_BASE, json=data, headers=unique_user.token)
+    assert response.status_code == 201
+    assert response.json()["color"] == expected
+
+
+def test_tag_rejects_tag_group_of_other_group(
+    api_client: TestClient, unique_user: TestUser, unique_user_fn_scoped: TestUser
+) -> None:
+    other = unique_user_fn_scoped
+    response = api_client.post(TAG_GROUPS_BASE, json={"name": random_string(10)}, headers=unique_user.token)
+    foreign_id = response.json()["id"]
+
+    data = {"name": random_string(10), "tagGroupId": foreign_id}
+    assert api_client.post(TAGS_BASE, json=data, headers=other.token).status_code == 404
+
+    tag = api_client.post(TAGS_BASE, json={"name": data["name"]}, headers=other.token).json()
+    assert api_client.put(tags_item(tag["id"]), json=data, headers=other.token).status_code == 404
+
+
+# ==============================================================================
+# Rules
+
+
+def _rule_group(api_client: TestClient, user: TestUser, tag_count: int = 2, **rules: bool) -> tuple[dict, list[dict]]:
+    response = api_client.post(TAG_GROUPS_BASE, json={"name": random_string(10), **rules}, headers=user.token)
+    assert response.status_code == 201
+    group = response.json()
+    tags = [
+        api_client.post(
+            TAGS_BASE, json={"name": random_string(10), "tagGroupId": group["id"]}, headers=user.token
+        ).json()
+        for _ in range(tag_count)
+    ]
+    return group, tags
+
+
+def _recipe(api_client: TestClient, user: TestUser, tags: list[dict]) -> dict:
+    slug = api_client.post("/api/recipes", json={"name": random_string(10)}, headers=user.token).json()
+    response = api_client.patch(f"/api/recipes/{slug}", json={"tags": tags}, headers=user.token)
+    assert response.status_code == 200
+    return response.json()
+
+
+def _tag_ids(api_client: TestClient, user: TestUser, slug: str) -> set[str]:
+    return {t["id"] for t in api_client.get(f"/api/recipes/{slug}", headers=user.token).json()["tags"]}
+
+
+def test_tag_group_rules_default_off_and_round_trip(api_client: TestClient, unique_user: TestUser) -> None:
+    group, _ = _rule_group(api_client, unique_user, 0)
+    assert (group["required"], group["singleChoice"]) == (False, False)
+
+    response = api_client.put(
+        tag_groups_item(group["id"]),
+        json={"name": group["name"], "required": True, "singleChoice": True},
+        headers=unique_user.token,
+    )
+    assert (response.json()["required"], response.json()["singleChoice"]) == (True, True)
+
+
+@pytest.mark.parametrize("method", ["put", "patch"])
+def test_single_choice_group(api_client: TestClient, unique_user: TestUser, method: str) -> None:
+    group, (first, second) = _rule_group(api_client, unique_user, singleChoice=True)
+    recipe = _recipe(api_client, unique_user, [first])
+    url = f"/api/recipes/{recipe['slug']}"
+    send = getattr(api_client, method)
+
+    response = send(url, json={**recipe, "tags": [first, second]}, headers=unique_user.token)
+    assert response.status_code == 400
+    assert group["name"] in response.json()["detail"]["message"]
+
+    # a tag given by name only is the same tag
+    by_name = [{"name": first["name"]}, {"name": second["name"]}]
+    assert send(url, json={**recipe, "tags": by_name}, headers=unique_user.token).status_code == 400
+
+    assert send(url, json={**recipe, "tags": [second]}, headers=unique_user.token).status_code == 200
+    assert _tag_ids(api_client, unique_user, recipe["slug"]) == {second["id"]}
+
+
+@pytest.mark.parametrize("method", ["put", "patch"])
+def test_required_group(api_client: TestClient, unique_user: TestUser, method: str) -> None:
+    group, (first, second) = _rule_group(api_client, unique_user, required=True)
+    recipe = _recipe(api_client, unique_user, [first, second])
+    url = f"/api/recipes/{recipe['slug']}"
+    send = getattr(api_client, method)
+
+    response = send(url, json={**recipe, "tags": []}, headers=unique_user.token)
+    assert response.status_code == 400
+    assert group["name"] in response.json()["detail"]["message"]
+    assert send(url, json={**recipe, "tags": [second]}, headers=unique_user.token).status_code == 200
+
+
+def test_rules_allow_updates_to_recipes_that_predate_them(api_client: TestClient, unique_user: TestUser) -> None:
+    group, tags = _rule_group(api_client, unique_user, 3)
+    untagged = _recipe(api_client, unique_user, [])
+    overfull = _recipe(api_client, unique_user, tags[:2])
+    rules = {"name": group["name"], "required": True, "singleChoice": True}
+    api_client.put(tag_groups_item(group["id"]), json=rules, headers=unique_user.token)
+
+    for recipe in (untagged, overfull):
+        body = {**recipe, "description": "changed"}
+        response = api_client.put(f"/api/recipes/{recipe['slug']}", json=body, headers=unique_user.token)
+        assert response.status_code == 200
+
+    response = api_client.patch(f"/api/recipes/{overfull['slug']}", json={"tags": tags}, headers=unique_user.token)
+    assert response.status_code == 400
+
+
+def test_update_many_reports_rule_violation(api_client: TestClient, unique_user: TestUser) -> None:
+    _, tags = _rule_group(api_client, unique_user, singleChoice=True)
+    recipe = _recipe(api_client, unique_user, tags[:1])
+    for send in (api_client.put, api_client.patch):
+        response = send("/api/recipes", json=[{**recipe, "tags": tags}], headers=unique_user.token)
+        assert response.status_code == 400
+
+
+def test_bulk_tag_replaces_tag_in_single_choice_group(api_client: TestClient, unique_user: TestUser) -> None:
+    _, (first, second) = _rule_group(api_client, unique_user, singleChoice=True)
+    _, (other, _) = _rule_group(api_client, unique_user)
+    recipe = _recipe(api_client, unique_user, [first, other])
+    url = "/api/recipes/bulk-actions/tag"
+
+    body = {"recipes": [recipe["slug"]], "tags": [second]}
+    assert api_client.post(url, json=body, headers=unique_user.token).status_code == 200
+    assert _tag_ids(api_client, unique_user, recipe["slug"]) == {second["id"], other["id"]}
+
+    body["tags"] = [first, second]
+    assert api_client.post(url, json=body, headers=unique_user.token).status_code == 400
+    assert _tag_ids(api_client, unique_user, recipe["slug"]) == {second["id"], other["id"]}
+
+
+def test_query_filter_finds_recipes_without_a_tag_of_a_group(api_client: TestClient, unique_user: TestUser) -> None:
+    group, (first, _) = _rule_group(api_client, unique_user, required=True)
+    tagged = _recipe(api_client, unique_user, [first])
+    untagged = _recipe(api_client, unique_user, [])
+
+    params = {"queryFilter": f'tags.tag_group_id NOT IN ["{group["id"]}"]', "perPage": -1}
+    items = api_client.get("/api/recipes", params=params, headers=unique_user.token).json()["items"]
+    ids = {r["id"] for r in items}
+    assert untagged["id"] in ids
+    assert tagged["id"] not in ids

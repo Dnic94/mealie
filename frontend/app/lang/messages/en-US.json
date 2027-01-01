@@ -953,6 +953,14 @@
     "no-tag-groups": "No tag groups yet.",
     "no-tags-in-group": "No tags in this group yet",
     "tag-group-position": "Position",
+    "tag-group-required": "Required",
+    "tag-group-required-hint": "Every recipe needs at least one tag from this group",
+    "tag-group-single-choice": "Single Choice",
+    "tag-group-single-choice-hint": "A recipe can only have one tag from this group",
+    "tag-group-required-error": "Choose a tag from {name}",
+    "tag-group-single-choice-error": "Choose only one tag from {name}",
+    "recipes-without-tag": "Recipes Without a Tag",
+    "single-choice-replaces": "Recipes that already have a tag from {name} get the new one instead",
     "tag-count": "Tag Count"
   },
   "tool": {

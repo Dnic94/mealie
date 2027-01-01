@@ -1,8 +1,8 @@
 """add meal plan quotas
 
 Revision ID: b7e4c19d52fa
-Revises: d5e6f7a8b9c0
-Create Date: 2027-01-01 14:30:00.000000
+Revises: e6f7a8b9c0d1
+Create Date: 2027-01-01 15:30:00.000000
 
 """
 
@@ -13,7 +13,7 @@ import mealie.db.migration_types
 
 # revision identifiers, used by Alembic.
 revision = "b7e4c19d52fa"
-down_revision: str | None = "d5e6f7a8b9c0"
+down_revision: str | None = "e6f7a8b9c0d1"
 branch_labels: str | tuple[str, ...] | None = None
 depends_on: str | tuple[str, ...] | None = None
 

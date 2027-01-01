@@ -161,6 +161,12 @@ class RecipeController(BaseRecipeController):
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail=ErrorResponse.respond(message=self.t("exceptions.recursive-recipe-link")),
             )
+        elif isinstance(ex, exceptions.TagGroupRuleViolation):
+            self.logger.error("Tag group rule violation on recipe controller action")
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail=ErrorResponse.respond(message=self.t(ex.message_key, name=ex.group_name)),
+            )
         elif thrownType == exceptions.MissingRequiredData:
             self.logger.error("Missing required data on recipe controller action")
             raise HTTPException(
@@ -761,7 +767,10 @@ class RecipeController(BaseRecipeController):
             lambda: defaultdict(list)
         )
         for recipe in data:
-            r = self.service.update_one(recipe.id, recipe)  # type: ignore
+            try:
+                r = self.service.update_one(recipe.id, recipe)  # type: ignore
+            except exceptions.TagGroupRuleViolation as e:
+                self.handle_exceptions(e)
             updated_by_group_and_household[r.group_id][r.household_id].append(r)
 
         all_updated: list[RecipeOut] = []
@@ -809,7 +818,10 @@ class RecipeController(BaseRecipeController):
             lambda: defaultdict(list)
         )
         for recipe in data:
-            r = self.service.patch_one(recipe.id, recipe)  # type: ignore
+            try:
+                r = self.service.patch_one(recipe.id, recipe)  # type: ignore
+            except exceptions.TagGroupRuleViolation as e:
+                self.handle_exceptions(e)
             updated_by_group_and_household[r.group_id][r.household_id].append(r)
 
         all_updated: list[RecipeOut] = []

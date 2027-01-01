@@ -89,6 +89,8 @@
     "exceptions": {
         "permission-denied": "You do not have permission to perform this action",
         "recursive-recipe-link": "A recipe cannot reference itself, either directly or indirectly",
+        "tag-group-required": "This recipe needs a tag from {name}",
+        "tag-group-single-choice": "A recipe can only have one tag from {name}",
         "no-entry-found": "The requested resource was not found",
         "rate-limit-error": "The AI provider is rate limiting requests. Please wait a moment and try again",
         "integrity-error": "Database integrity error",

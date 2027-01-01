@@ -26,6 +26,14 @@
         <span v-else class="text-medium-emphasis">—</span>
       </template>
 
+      <template #[`item.required`]="{ item }">
+        {{ item.required ? $t("general.yes") : $t("general.no") }}
+      </template>
+
+      <template #[`item.singleChoice`]="{ item }">
+        {{ item.singleChoice ? $t("general.yes") : $t("general.no") }}
+      </template>
+
       <template #[`item.tagCount`]="{ item }">
         <NuxtLink v-if="groupSlug && item.tagCount > 0" :to="`/g/${groupSlug}?tagGroups=${item.id}`">
           {{ item.tagCount }}
@@ -78,6 +86,18 @@ const tableHeaders: TableHeaders[] = [
   {
     text: i18n.t("tag.tag-group-position"),
     value: "position",
+    show: true,
+    sortable: true,
+  },
+  {
+    text: i18n.t("tag.tag-group-required"),
+    value: "required",
+    show: true,
+    sortable: true,
+  },
+  {
+    text: i18n.t("tag.tag-group-single-choice"),
+    value: "singleChoice",
     show: true,
     sortable: true,
   },
@@ -138,13 +158,29 @@ const formItems: AutoFormItems = [
       controlVariant: "default",
     },
   },
+  {
+    label: i18n.t("tag.tag-group-required"),
+    hint: i18n.t("tag.tag-group-required-hint"),
+    varName: "required",
+    type: fieldTypes.BOOLEAN,
+  },
+  {
+    label: i18n.t("tag.tag-group-single-choice"),
+    hint: i18n.t("tag.tag-group-single-choice-hint"),
+    varName: "singleChoice",
+    type: fieldTypes.BOOLEAN,
+  },
 ];
 
 // ============================================================
 // Create
+function emptyTagGroup() {
+  return { name: "", color: "", position: 0, required: false, singleChoice: false } as unknown as TagGroupOut;
+}
+
 const createForm = reactive({
   items: formItems,
-  data: { name: "", color: "", position: 0 } as unknown as TagGroupOut,
+  data: emptyTagGroup(),
 });
 
 async function handleCreate(createFormData: TagGroupOut) {
@@ -153,7 +189,7 @@ async function handleCreate(createFormData: TagGroupOut) {
     color: createFormData.color || null,
     position: Number(createFormData.position) || 0,
   });
-  createForm.data = { name: "", color: "", position: 0 } as unknown as TagGroupOut;
+  createForm.data = emptyTagGroup();
 }
 
 // ============================================================
