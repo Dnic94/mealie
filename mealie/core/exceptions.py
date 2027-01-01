@@ -47,6 +47,17 @@ class MissingRequiredData(Exception):
     pass
 
 
+class TagGroupRuleViolation(Exception):
+    """
+    This exception is raised when the tags of a recipe break a rule of a tag group.
+    """
+
+    def __init__(self, message_key: str, group_name: str):
+        self.message_key = message_key
+        self.group_name = group_name
+        super().__init__(f"{message_key}: {group_name}")
+
+
 class NoEntryFound(Exception):
     """
     This exception is raised when a user tries to access a resource that does not exist.

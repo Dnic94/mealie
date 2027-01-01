@@ -21,6 +21,20 @@
           :min="0"
           integer
         />
+        <v-checkbox
+          v-model="groupForm.required"
+          :label="$t('tag.tag-group-required')"
+          :hint="$t('tag.tag-group-required-hint')"
+          persistent-hint
+          density="comfortable"
+        />
+        <v-checkbox
+          v-model="groupForm.singleChoice"
+          :label="$t('tag.tag-group-single-choice')"
+          :hint="$t('tag.tag-group-single-choice-hint')"
+          persistent-hint
+          density="comfortable"
+        />
       </v-card-text>
     </BaseDialog>
 
@@ -45,6 +59,20 @@
           :label="$t('tag.tag-group-position')"
           :min="0"
           integer
+        />
+        <v-checkbox
+          v-model="updateGroupTarget.required"
+          :label="$t('tag.tag-group-required')"
+          :hint="$t('tag.tag-group-required-hint')"
+          persistent-hint
+          density="comfortable"
+        />
+        <v-checkbox
+          v-model="updateGroupTarget.singleChoice"
+          :label="$t('tag.tag-group-single-choice')"
+          :hint="$t('tag.tag-group-single-choice-hint')"
+          persistent-hint
+          density="comfortable"
         />
       </v-card-text>
     </BaseDialog>
@@ -167,6 +195,7 @@
       </v-toolbar-title>
       <v-spacer />
       <BaseButton
+        v-if="canOrganize"
         create
         secondary
         :text="$t('tag.tag-group')"
@@ -174,6 +203,7 @@
         @click="openCreateGroupDialog"
       />
       <BaseButton
+        v-if="canOrganize"
         create
         :text="$t('tag.tag')"
         @click="openCreateTagDialog()"
@@ -211,8 +241,15 @@
             >
               {{ (tagsByGroup[group.id] ?? []).length }}
             </v-chip>
+            <v-chip v-if="group.required" size="x-small" variant="outlined" class="ml-2">
+              {{ $t('tag.tag-group-required') }}
+            </v-chip>
+            <v-chip v-if="group.singleChoice" size="x-small" variant="outlined" class="ml-2">
+              {{ $t('tag.tag-group-single-choice') }}
+            </v-chip>
           </div>
           <v-btn
+            v-if="canOrganize"
             icon
             variant="text"
             size="small"
@@ -222,12 +259,20 @@
             <v-icon>{{ $globals.icons.createAlt }}</v-icon>
           </v-btn>
           <ContextMenu
+            v-if="canOrganize"
             :items="[groupPresets.edit, groupPresets.delete]"
             @edit="openUpdateGroupDialog(group)"
             @delete="openDeleteGroupDialog(group)"
           />
         </div>
         <v-divider class="mt-1 mb-3" />
+        <NuxtLink
+          v-if="group.required"
+          :to="recipesWithoutTagLink(group)"
+          class="d-inline-block text-body-2 mb-3"
+        >
+          {{ $t('tag.recipes-without-tag') }}
+        </NuxtLink>
         <v-row v-if="(tagsByGroup[group.id] ?? []).length > 0">
           <v-col
             v-for="tag in tagsByGroup[group.id]"
@@ -258,6 +303,7 @@
                   {{ tag.recipeCount }}
                 </v-chip>
                 <ContextMenu
+                  v-if="canOrganize"
                   :items="[presets.delete, presets.edit]"
                   @delete="openDeleteTagDialog(tag)"
                   @edit="openUpdateTagDialog(tag)"
@@ -315,6 +361,7 @@
                 {{ tag.recipeCount }}
               </v-chip>
               <ContextMenu
+                v-if="canOrganize"
                 :items="[presets.delete, presets.edit]"
                 @delete="openDeleteTagDialog(tag)"
                 @edit="openUpdateTagDialog(tag)"
@@ -347,6 +394,7 @@ definePageMeta({
 const i18n = useI18n();
 const auth = useMealieAuth();
 const route = useRoute();
+const canOrganize = computed(() => !!auth.user.value?.canOrganize);
 const groupSlug = computed(() => route.params.groupSlug as string || auth.user.value?.groupSlug || "");
 
 useSeoMeta({ title: i18n.t("sidebar.tags") });
@@ -451,10 +499,14 @@ const dialogs = ref({
 // ============================================================
 // Tag Group CRUD
 
-const defaultGroupForm = () => ({ name: "", color: "", position: 0 });
+const defaultGroupForm = () => ({ name: "", color: "", position: 0, required: false, singleChoice: false });
 const groupForm = ref(defaultGroupForm());
 const updateGroupTarget = ref<TagGroupOut | null>(null);
 const deleteGroupTarget = ref<TagGroupOut | null>(null);
+
+function recipesWithoutTagLink(group: TagGroupOut) {
+  return { path: `/g/${groupSlug.value}`, query: { queryFilter: `tags.tag_group_id NOT IN ["${group.id}"]` } };
+}
 
 function openCreateGroupDialog() {
   groupForm.value = defaultGroupForm();
@@ -467,6 +519,8 @@ async function createGroup() {
     name: groupForm.value.name,
     color: groupForm.value.color || null,
     position: Number(groupForm.value.position) || 0,
+    required: groupForm.value.required,
+    singleChoice: groupForm.value.singleChoice,
   } as TagGroupOut);
   dialogs.value.createGroup = false;
 }

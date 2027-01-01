@@ -3,11 +3,11 @@ from contextlib import contextmanager
 from functools import cached_property
 from pathlib import Path
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, status
 from pydantic import UUID4
 
 from mealie.core.dependencies.dependencies import get_temporary_zip_path
-from mealie.core.exceptions import NoEntryFound, PermissionDenied
+from mealie.core.exceptions import NoEntryFound, PermissionDenied, TagGroupRuleViolation
 from mealie.core.security import create_file_token
 from mealie.routes._base import BaseUserController, controller
 from mealie.routes._base.permissions import forbidden, not_found
@@ -19,7 +19,7 @@ from mealie.schema.recipe.recipe_bulk_actions import (
     DeleteRecipes,
     ExportRecipes,
 )
-from mealie.schema.response.responses import SuccessResponse
+from mealie.schema.response.responses import ErrorResponse, SuccessResponse
 from mealie.services.recipe.recipe_bulk_service import RecipeBulkActionsService
 from mealie.services.recipe.recipe_service import RecipeService
 
@@ -53,7 +53,13 @@ class RecipeBulkActionsController(BaseUserController):
     def bulk_tag_recipes(self, tag_data: AssignTags):
         self._require_can_update(tag_data.recipes)
         with _missing_recipes_as_404():
-            self.service.assign_tags(tag_data.recipes, tag_data.tags)
+            try:
+                self.service.assign_tags(tag_data.recipes, tag_data.tags)
+            except TagGroupRuleViolation as e:
+                raise HTTPException(
+                    status.HTTP_400_BAD_REQUEST,
+                    detail=ErrorResponse.respond(message=self.t(e.message_key, name=e.group_name)),
+                ) from e
 
     @router.post("/settings")
     def bulk_settings_recipes(self, settings_data: AssignSettings):

@@ -12,6 +12,7 @@ from mealie.schema.response.pagination import PaginationQuery
 from mealie.schema.user.user import GroupOut, PrivateUser
 from mealie.services._base_service import BaseService
 from mealie.services.exporter import Exporter, RecipeExporter
+from mealie.services.recipe.tag_group_rules import TagGroupRules
 
 
 class RecipeBulkActionsService(BaseService):
@@ -90,9 +91,12 @@ class RecipeBulkActionsService(BaseService):
                 self.logger.error(e)
 
     def assign_tags(self, recipes: list[str], tags: list[TagDraft]) -> None:
+        rules = TagGroupRules(self.repos)
+        rules.check_assignable(tags)
+
         for recipe in self._get_recipes(recipes):
             data = recipe.model_dump()
-            data["tags"] += [tag.model_dump() for tag in tags]
+            data["tags"] = [tag.model_dump() for tag in rules.merge(recipe.tags, tags)]
 
             try:
                 self.repos.recipes.update(recipe.slug, data)

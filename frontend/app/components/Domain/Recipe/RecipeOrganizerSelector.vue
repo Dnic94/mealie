@@ -25,7 +25,7 @@
       <v-chip
         :key="index"
         class="ma-1"
-        :color="selectorType === 'tags' ? (tagGroupColor((item.raw as any)?.tagGroupId) ?? 'accent') : 'accent'"
+        :color="selectorType === 'tags' ? (tagGroupColor((item as any)?.tagGroupId) ?? 'accent') : 'accent'"
         variant="flat"
         label
         closable

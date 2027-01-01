@@ -42,6 +42,7 @@ from mealie.services.parser_services._base import DataMatcher
 from mealie.services.recipe.mealie_export import InvalidMealieExportError
 from mealie.services.recipe.recipe_data_service import RecipeDataService
 
+from .tag_group_rules import TagGroupRules
 from .template_service import TemplateService
 
 MAX_RECIPE_ZIP_SIZE = 100 * 1024**2
@@ -776,6 +777,8 @@ class RecipeService(RecipeServiceBase):
         if not update_data.name:
             raise exceptions.MissingRequiredData("Recipe name is required")
 
+        TagGroupRules(self.repos).check_update(recipe.tags, update_data.tags or [])
+
         update_data = self._preserve_omitted_image(recipe, update_data)
         update_data = self._remove_non_existent_ingredient_references(update_data)
         update_data = self._remove_non_existent_note_references(update_data)
@@ -809,6 +812,9 @@ class RecipeService(RecipeServiceBase):
 
     def patch_one(self, slug_or_id: str | UUID, patch_data: RecipeDraft) -> RecipeOut:
         recipe = self._pre_update_check(slug_or_id, patch_data)
+
+        if "tags" in patch_data.model_fields_set:
+            TagGroupRules(self.repos).check_update(recipe.tags, patch_data.tags or [])
 
         patch_data = self._validate_reassignment(recipe, patch_data)
         new_data = self.group_recipes.patch(recipe.id, patch_data.model_dump(exclude_unset=True), match_key="id")
