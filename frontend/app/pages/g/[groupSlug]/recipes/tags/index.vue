@@ -15,11 +15,11 @@
           autofocus
         />
         <InputColor v-model="groupForm.color" />
-        <v-text-field
-          v-model.number="groupForm.position"
+        <BaseNumberInput
+          v-model="groupForm.position"
           :label="$t('tag.tag-group-position')"
-          type="number"
-          min="0"
+          :min="0"
+          integer
         />
       </v-card-text>
     </BaseDialog>
@@ -40,11 +40,11 @@
           autofocus
         />
         <InputColor v-model="updateGroupTarget.color" />
-        <v-text-field
-          v-model.number="updateGroupTarget.position"
+        <BaseNumberInput
+          v-model="updateGroupTarget.position"
           :label="$t('tag.tag-group-position')"
-          type="number"
-          min="0"
+          :min="0"
+          integer
         />
       </v-card-text>
     </BaseDialog>

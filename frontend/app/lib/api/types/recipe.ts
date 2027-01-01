@@ -613,26 +613,18 @@ export interface TagCreate {
   name: string;
   tagGroupId?: string | null;
 }
-export interface TagGroupBase {
-  name: string;
-  color?: string | null;
-  position?: number;
-  id: string;
-  groupId?: string | null;
-  slug: string;
-}
 export interface TagGroupIn {
   name: string;
   color?: string | null;
   position?: number;
 }
 export interface TagGroupOut {
-  name: string;
-  color?: string | null;
-  position?: number;
-  groupId: string;
   id: string;
+  groupId: string;
+  name: string;
   slug: string;
+  color: string | null;
+  position: number;
 }
 export interface TagGroupSave {
   name: string;
@@ -641,13 +633,13 @@ export interface TagGroupSave {
   groupId: string;
 }
 export interface TagGroupSummary {
-  name: string;
-  color?: string | null;
-  position?: number;
   id: string;
-  groupId?: string | null;
+  groupId: string;
+  name: string;
   slug: string;
-  tags?: TagOut[];
+  color: string | null;
+  position: number;
+  tags: TagOut[];
 }
 export interface TagSave {
   name: string;

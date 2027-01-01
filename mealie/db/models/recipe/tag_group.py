@@ -24,8 +24,8 @@ class TagGroup(SqlAlchemyBase, BaseMixins):
     color: FilterableColumn[str | None] = mapped_column(sa.String, nullable=True)
     position: FilterableColumn[int] = mapped_column(sa.Integer, default=0, nullable=False)
 
-    group: Mapped["Group"] = orm.relationship("Group", back_populates="tag_groups", foreign_keys=[group_id])
-    tags: Mapped[list["Tag"]] = orm.relationship("Tag", back_populates="tag_group")
+    group: Mapped[Group] = orm.relationship("Group", back_populates="tag_groups", foreign_keys=[group_id])
+    tags: Mapped[list[Tag]] = orm.relationship("Tag", back_populates="tag_group")
 
     @validates("name")
     def validate_name(self, key, name):

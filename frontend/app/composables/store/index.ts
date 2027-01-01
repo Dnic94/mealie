@@ -94,3 +94,16 @@ export function useOrganizerStores(types: Organizer[]): Partial<Record<Organizer
 
   return stores;
 }
+
+/**
+ * The tag groups of the group being viewed, read from the public explore API
+ * when the viewer isn't logged in to that group.
+ */
+export function useViewedTagGroupStore() {
+  const auth = useMealieAuth();
+  const route = useRoute();
+  const { isOwnGroup } = useLoggedInState();
+  const groupSlug = (route.params.groupSlug as string) || auth.user.value?.groupSlug || "";
+
+  return isOwnGroup.value ? useTagGroupStore() : usePublicTagGroupStore(groupSlug);
+}

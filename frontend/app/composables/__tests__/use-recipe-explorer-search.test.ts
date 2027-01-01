@@ -24,4 +24,12 @@ describe("legacyParamsToQueryFilter", () => {
   test("returns nothing when there are no legacy filter params", () => {
     expect(legacyParamsToQueryFilter({ search: "chicken", requireAllFoods: "true", queryFilter: "rating >= 4" })).toBeNull();
   });
+
+  test("converts tag group params", () => {
+    expect(legacyParamsToQueryFilter({ tagGroups: ["g1", "g2"], requireAllTagGroups: "true" })).toEqual({
+      parts: [
+        { attributeName: "tags.tag_group_id", logicalOperator: undefined, relationalOperator: "CONTAINS ALL", value: ["g1", "g2"] },
+      ],
+    });
+  });
 });

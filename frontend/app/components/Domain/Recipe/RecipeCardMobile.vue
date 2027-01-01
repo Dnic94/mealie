@@ -141,7 +141,7 @@ import RecipeContextMenu from "./RecipeContextMenu/RecipeContextMenu.vue";
 import RecipeFavoriteBadge from "./RecipeFavoriteBadge.vue";
 import type { ContextMenuItem } from "./RecipeContextMenu/RecipeContextMenu.vue";
 import type { TagOut } from "~/lib/api/types/recipe";
-import { useTagGroupStore } from "~/composables/store";
+import { useViewedTagGroupStore } from "~/composables/store";
 
 interface Props {
   name: string;
@@ -181,7 +181,7 @@ defineEmits<{
 const auth = useMealieAuth();
 const { isOwnGroup } = useLoggedInState();
 
-const { store: tagGroups } = useTagGroupStore();
+const { store: tagGroups } = useViewedTagGroupStore();
 
 const tagsSortedByGroup = computed(() => {
   if (!props.tags?.length) return [];

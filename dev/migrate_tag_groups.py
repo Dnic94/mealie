@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# ruff: noqa: T201
 """
 Mealie Tag Group Migration Script
 ==================================
@@ -35,7 +36,6 @@ Requirements: pip install requests
 
 import argparse
 import sys
-from typing import Optional
 
 try:
     import requests
@@ -75,7 +75,7 @@ class MealieClient:
     # -- auth helper ---------------------------------------------------------
 
     @classmethod
-    def from_credentials(cls, base_url: str, username: str, password: str) -> "MealieClient":
+    def from_credentials(cls, base_url: str, username: str, password: str) -> MealieClient:
         resp = requests.post(
             f"{base_url.rstrip('/')}/api/auth/token",
             data={"username": username, "password": password},
@@ -116,7 +116,7 @@ class MealieClient:
         resp.raise_for_status()
         return resp.json()
 
-    def update_tag(self, tag_id: str, new_name: str, tag_group_id: Optional[str]) -> dict:
+    def update_tag(self, tag_id: str, new_name: str, tag_group_id: str | None) -> dict:
         payload: dict = {"name": new_name}
         if tag_group_id is not None:
             payload["tagGroupId"] = tag_group_id
@@ -243,7 +243,6 @@ def print_plan(plan: dict, existing_groups: list[dict], separator: str) -> None:
     print(f"\n  Tags without separator {separator!r} (untouched): {len(plan['skipped'])}")
 
     print("\n" + "=" * 60)
-    total = len(plan["tags_to_migrate"]) + len(plan["conflicts"]) + len(plan["skipped"])
     print(
         f"  Summary: {len(plan['tags_to_migrate'])} to migrate, "
         f"{len(plan['conflicts'])} conflicts (skipped), "

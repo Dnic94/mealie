@@ -7,7 +7,6 @@ Tests cover:
 - Recipe filter: ?tagGroups=<id> (OR mode) and ?tagGroups=<id>&requireAllTagGroups=true (AND mode)
 """
 
-import pytest
 from fastapi.testclient import TestClient
 
 from tests.utils import api_routes
@@ -402,3 +401,51 @@ def test_recipe_filter_by_multiple_tag_groups_and_mode(api_client: TestClient, u
             api_client.delete(tags_item(tag_id), headers=unique_user.token)
     for group_id in group_ids:
         api_client.delete(tag_groups_item(group_id), headers=unique_user.token)
+
+
+def test_recipe_query_filter_by_tag_group(api_client: TestClient, unique_user: TestUser) -> None:
+    """The recipe explorer filters tag groups through queryFilter instead of the tagGroups param."""
+    group_ids = []
+    tags = []
+    for _ in range(2):
+        response = api_client.post(TAG_GROUPS_BASE, json={"name": random_string(10)}, headers=unique_user.token)
+        group_ids.append(response.json()["id"])
+        response = api_client.post(
+            TAGS_BASE, json={"name": random_string(10), "tagGroupId": group_ids[-1]}, headers=unique_user.token
+        )
+        tags.append(response.json())
+
+    first = _create_recipe_with_tags(api_client, unique_user, [tags[0]["id"]], unique_user.group_id)
+    both = _create_recipe_with_tags(api_client, unique_user, [tag["id"] for tag in tags], unique_user.group_id)
+    neither = _create_recipe_with_tags(api_client, unique_user, [], unique_user.group_id)
+
+    def search(operator: str, ids: list[str]) -> set[str]:
+        values = ", ".join(f'"{group_id}"' for group_id in ids)
+        response = api_client.get(
+            api_routes.recipes,
+            params={"queryFilter": f"tags.tag_group_id {operator} [{values}]", "perPage": -1},
+            headers=unique_user.token,
+        )
+        assert response.status_code == 200
+        return {recipe["slug"] for recipe in response.json()["items"]}
+
+    assert search("IN", group_ids[:1]) == {first, both}
+    assert search("CONTAINS ALL", group_ids) == {both}
+
+    excluded = search("NOT IN", group_ids[:1])
+    assert neither in excluded
+    assert not {first, both} & excluded
+
+
+def test_public_tag_groups(api_client: TestClient, unique_user: TestUser) -> None:
+    group = unique_user.repos.groups.get_one(unique_user.group_id)
+    assert group and group.preferences
+    group.preferences.private_group = False
+    unique_user.repos.group_preferences.update(group.id, group.preferences)
+
+    response = api_client.post(TAG_GROUPS_BASE, json={"name": random_string(10)}, headers=unique_user.token)
+    group_id = response.json()["id"]
+
+    response = api_client.get(api_routes.explore_groups_group_slug_organizers_tag_groups(group.slug))
+    assert response.status_code == 200
+    assert group_id in {item["id"] for item in response.json()["items"]}

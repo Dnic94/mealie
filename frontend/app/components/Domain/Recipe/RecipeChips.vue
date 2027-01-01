@@ -26,7 +26,7 @@
 <script setup lang="ts">
 import type { CategoryOut, TagOut, ToolOut } from "~/lib/api/types/recipe";
 import { truncateText as truncatePlainText } from "~/lib/sanitize/text";
-import { useTagGroupStore } from "~/composables/store";
+import { useViewedTagGroupStore } from "~/composables/store";
 
 export type UrlPrefixParam = "tags" | "categories" | "tools";
 
@@ -51,7 +51,7 @@ const props = withDefaults(defineProps<Props>(), {
 
 defineEmits(["item-selected"]);
 
-const { store: tagGroups } = useTagGroupStore();
+const { store: tagGroups } = useViewedTagGroupStore();
 
 function getChipColor(item: CategoryOut | TagOut | ToolOut): string {
   if ("tagGroupId" in item && item.tagGroupId) {

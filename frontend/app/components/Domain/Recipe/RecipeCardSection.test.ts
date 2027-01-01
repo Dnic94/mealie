@@ -23,6 +23,10 @@ vi.mock("~/composables/use-users/preferences", () => ({
   useUserSortPreferences: () => mocks.preferences,
 }));
 
+vi.mock("~/composables/store", () => ({
+  useViewedTagGroupStore: () => ({ store: ref([]) }),
+}));
+
 const tag = { id: "t0000000-0000-4000-8000-000000000001", name: "Dinner", slug: "dinner", groupId: "g1" };
 const recipes = [{ id: "1", name: "Soup", slug: "soup", description: "", rating: 0, image: "", tags: [tag] }];
 

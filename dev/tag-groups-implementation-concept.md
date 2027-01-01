@@ -119,11 +119,10 @@ from sqlalchemy.orm import Mapped, mapped_column, validates
 from mealie.db.models._model_base import BaseMixins, SqlAlchemyBase
 from mealie.db.models._model_utils import guid
 
+
 class TagGroup(SqlAlchemyBase, BaseMixins):
     __tablename__ = "tag_groups"
-    __table_args__ = (
-        sa.UniqueConstraint("slug", "group_id", name="tag_groups_slug_group_id_key"),
-    )
+    __table_args__ = (sa.UniqueConstraint("slug", "group_id", name="tag_groups_slug_group_id_key"),)
 
     id: Mapped[guid.GUID] = mapped_column(guid.GUID, primary_key=True, default=guid.GUID.generate)
     group_id: Mapped[guid.GUID] = mapped_column(guid.GUID, sa.ForeignKey("groups.id"), nullable=False, index=True)
@@ -204,13 +203,16 @@ task py:migrate -- "add tag_groups table and tag.tag_group_id column"
 from pydantic import UUID4, ConfigDict
 from mealie.schema._mealie import MealieModel
 
+
 class TagGroupIn(MealieModel):
     name: str
     color: str | None = None
     position: int = 0
 
+
 class TagGroupSave(TagGroupIn):
     group_id: UUID4
+
 
 class TagGroupBase(TagGroupIn):
     id: UUID4
@@ -218,18 +220,23 @@ class TagGroupBase(TagGroupIn):
     slug: str
     model_config = ConfigDict(from_attributes=True)
 
+
 class TagGroupOut(TagGroupSave):
     id: UUID4
     slug: str
     model_config = ConfigDict(from_attributes=True)
 
+
 class TagGroupSummary(TagGroupBase):
     """Tag group with list of tags"""
+
     tags: list["RecipeTag"] = []
     model_config = ConfigDict(from_attributes=True)
 
+
 # Deferred import to avoid circular dependency
 from mealie.schema.recipe.recipe import RecipeTag  # noqa: E402
+
 TagGroupSummary.model_rebuild()
 ```
 
@@ -650,6 +657,8 @@ Für Nutzer, die bereits den `Typ:Tag`-Workaround verwenden (z.B. `Diät:Vegan`,
 Parst bestehende Tags im Format "Prefix:Name" und erstellt
 automatisch Tag Groups aus den Prefixen.
 """
+
+
 def migrate_prefixed_tags(session, group_id):
     tags = session.query(Tag).filter(Tag.group_id == group_id).all()
 
@@ -723,7 +732,7 @@ class RecipeTag(MealieModel):
     name: str
     slug: str
     tag_group_id: UUID4 | None = None
-    tag_group_name: str | None = None   # denormalisiert
+    tag_group_name: str | None = None  # denormalisiert
     tag_group_color: str | None = None  # denormalisiert
 ```
 

@@ -108,7 +108,7 @@ import RecipeCardImage from "./RecipeCardImage.vue";
 import RecipeCardRating from "./RecipeCardRating.vue";
 import { useLoggedInState } from "~/composables/use-logged-in-state";
 import type { TagOut } from "~/lib/api/types/recipe";
-import { useTagGroupStore } from "~/composables/store";
+import { useViewedTagGroupStore } from "~/composables/store";
 
 interface Props {
   name: string;
@@ -139,7 +139,7 @@ defineEmits<{
 const auth = useMealieAuth();
 const { isOwnGroup } = useLoggedInState();
 
-const { store: tagGroups } = useTagGroupStore();
+const { store: tagGroups } = useViewedTagGroupStore();
 
 const tagsSortedByGroup = computed(() => {
   if (!props.tags?.length) return [];

@@ -107,7 +107,7 @@ import RecipeOrganizerSelector from "@/components/Domain/Recipe/RecipeOrganizerS
 import RecipeNutrition from "~/components/Domain/Recipe/RecipeNutrition.vue";
 import RecipeChips from "@/components/Domain/Recipe/RecipeChips.vue";
 import RecipeAssets from "@/components/Domain/Recipe/RecipeAssets.vue";
-import { useTagGroupStore } from "~/composables/store";
+import { useViewedTagGroupStore } from "~/composables/store";
 
 const recipe = defineModel<RecipeOut>({ required: true });
 const { isEditForm, imageKey } = usePageState(recipe.value.slug);
@@ -115,13 +115,14 @@ const { recipeImage } = useStaticRoutes();
 
 const heroImageUrl = computed(() => recipe.value.image ? recipeImage(recipe.value.id, recipe.value.image, imageKey.value) : undefined);
 
-const { store: tagGroups } = useTagGroupStore();
+const { store: tagGroups } = useViewedTagGroupStore();
 
 const groupedTagSections = computed(() => {
   // bucket tags by tagGroupId
+  const knownGroupIds = new Set(tagGroups.value.map(g => g.id));
   const byGroup: Record<string, TagOut[]> = {};
   for (const tag of recipe.value.tags) {
-    const key = tag.tagGroupId ?? "__ungrouped__";
+    const key = tag.tagGroupId && knownGroupIds.has(tag.tagGroupId) ? tag.tagGroupId : "__ungrouped__";
     if (!byGroup[key]) byGroup[key] = [];
     byGroup[key].push(tag);
   }

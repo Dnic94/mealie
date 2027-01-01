@@ -11,44 +11,43 @@ from tests.utils.alembic_reader import ALEMBIC_MIGRATIONS, import_file
 
 class AlembicMigration(BaseModel):
     path: pathlib.Path
-    revision: str | None = None
-    down_revision: str | None = None
+    revision: str
+    down_revisions: tuple[str, ...]
 
 
 def test_alembic_revisions_are_in_order() -> None:
-    # read all files
-    paths = sorted(ALEMBIC_MIGRATIONS.glob("*.py"))
-
-    # convert to sorted list of AlembicMigration
+    """
+    Upstream keeps a strictly linear history. This fork adds its own branch and joins it with merge
+    revisions, so check that every parent comes first and that exactly one head is left.
+    """
     migrations: list[AlembicMigration] = []
 
-    for path in paths:
+    for path in sorted(ALEMBIC_MIGRATIONS.glob("*.py")):
         mod = import_file("alembic_version", path)
-
-        revision = getattr(mod, "revision", None)
-        down_revision = getattr(mod, "down_revision", None)
+        parents = getattr(mod, "down_revision", None) or ()
 
         migrations.append(
             AlembicMigration(
                 path=path,
-                revision=revision,
-                down_revision=down_revision,
+                revision=mod.revision,
+                down_revisions=(parents,) if isinstance(parents, str) else parents,
             )
         )
 
-    # step through each migration and check
-    #   - revision is in order
-    #   - down_revision is in order
-    #   - down_revision is the previous revision
-    last = None
+    seen: set[str] = set()
+    heads: set[str] = set()
     for migration in migrations:
-        if last is not None:
-            assert last.revision == migration.down_revision, (
-                f"{last.revision} != {migration.down_revision} for {migration.path}"
-            )
+        assert migration.revision not in seen, f"duplicate revision {migration.revision} in {migration.path}"
+        assert migration.down_revisions or not seen, f"second root revision in {migration.path}"
 
-        last = migration
-        last = migration
+        for parent in migration.down_revisions:
+            assert parent in seen, f"{parent} must come before {migration.path}"
+
+        heads.difference_update(migration.down_revisions)
+        heads.add(migration.revision)
+        seen.add(migration.revision)
+
+    assert heads == {migrations[-1].revision}
 
 
 def test_mealplan_history_backfill() -> None:

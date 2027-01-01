@@ -4,6 +4,7 @@ from pydantic import UUID4, ConfigDict
 from sqlalchemy.orm.interfaces import LoaderOption
 
 from mealie.schema._mealie import MealieModel
+from mealie.schema._mealie.mealie_model import MealieOutModel
 from mealie.schema.response.pagination import PaginationBase
 
 
@@ -17,20 +18,17 @@ class TagGroupSave(TagGroupIn):
     group_id: UUID4
 
 
-class TagGroupBase(TagGroupIn):
+class TagGroupOut(MealieOutModel):
     id: UUID4
-    group_id: UUID4 | None = None
+    group_id: UUID4
+    name: str
     slug: str
+    color: str | None = None
+    position: int = 0
     model_config = ConfigDict(from_attributes=True)
 
 
-class TagGroupOut(TagGroupSave):
-    id: UUID4
-    slug: str
-    model_config = ConfigDict(from_attributes=True)
-
-
-class TagGroupSummary(TagGroupBase):
+class TagGroupSummary(TagGroupOut):
     """Tag group with its associated tags"""
 
     tags: list[RecipeTagOut] = []

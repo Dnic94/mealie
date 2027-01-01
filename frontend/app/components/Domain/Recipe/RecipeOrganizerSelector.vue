@@ -67,7 +67,7 @@
 
 <script setup lang="ts" generic="T extends { id: string; name: string }">
 import { Organizer, type RecipeOrganizer } from "~/lib/api/types/non-generated";
-import { useOrganizerStores, useTagGroupStore } from "~/composables/store";
+import { useOrganizerStores, useViewedTagGroupStore } from "~/composables/store";
 import { normalizeFilter } from "~/composables/use-utils";
 
 interface Props {
@@ -163,7 +163,7 @@ const organizerStore = useOrganizerStores([props.selectorType as Organizer])[pro
 
 const activeStore = computed(() => organizerStore?.store.value ?? []);
 
-const { store: tagGroups } = useTagGroupStore();
+const { store: tagGroups } = useViewedTagGroupStore();
 
 const items = computed<any[]>(() => {
   let list = (activeStore.value as unknown as any[]) ?? [];
