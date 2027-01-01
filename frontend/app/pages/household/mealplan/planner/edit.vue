@@ -219,6 +219,7 @@ async function randomizeMeal(mealplan: PlanEntryOut) {
     date: mealplan.date,
     endDate: mealplan.endDate,
     entryType: mealplan.entryType,
+    replaceEntryId: mealplan.id,
   });
 
   if (created) {

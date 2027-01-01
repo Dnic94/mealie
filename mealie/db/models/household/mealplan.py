@@ -52,6 +52,27 @@ class GroupMealPlanRules(BaseMixins, SqlAlchemyBase):
         pass
 
 
+class MealPlanQuota(SqlAlchemyBase, BaseMixins):
+    """How many meal plan entries per week should have a recipe that matches the query filter"""
+
+    __tablename__ = "meal_plan_quotas"
+
+    id: FilterableColumn[GUID] = mapped_column(GUID, primary_key=True, default=GUID.generate)
+    group_id: FilterableColumn[GUID] = mapped_column(GUID, ForeignKey("groups.id"), nullable=False, index=True)
+    household_id: FilterableColumn[GUID] = mapped_column(GUID, ForeignKey("households.id"), nullable=False, index=True)
+    household: Mapped[Household] = orm.relationship("Household", back_populates="meal_plan_quotas")
+
+    name: FilterableColumn[str] = mapped_column(String, nullable=False)
+    entry_type: FilterableColumn[str] = mapped_column(String, nullable=False, default="unset")
+    query_filter_string: Mapped[str] = mapped_column(String, nullable=False)
+    min_count: FilterableColumn[int | None] = mapped_column(Integer, nullable=True)
+    max_count: FilterableColumn[int | None] = mapped_column(Integer, nullable=True)
+
+    @auto_init()
+    def __init__(self, **_) -> None:
+        pass
+
+
 class GroupMealPlan(SqlAlchemyBase, BaseMixins):
     __tablename__ = "group_meal_plans"
 

@@ -10,6 +10,15 @@ from .new_meal import (
     PlanEntryUpdate,
     RandomPlanEntryCreate,
 )
+from .plan_quotas import (
+    PlanQuotaCreate,
+    PlanQuotaOut,
+    PlanQuotaPagination,
+    PlanQuotaSave,
+    PlanQuotaState,
+    PlanQuotaStatusOut,
+    PlanQuotaWeekOut,
+)
 from .plan_rules import PlanRulesCreate, PlanRulesDay, PlanRulesOut, PlanRulesPagination, PlanRulesSave, PlanRulesType
 
 __all__ = [
@@ -21,6 +30,13 @@ __all__ = [
     "PlanEntryType",
     "PlanEntryUpdate",
     "RandomPlanEntryCreate",
+    "PlanQuotaCreate",
+    "PlanQuotaOut",
+    "PlanQuotaPagination",
+    "PlanQuotaSave",
+    "PlanQuotaState",
+    "PlanQuotaStatusOut",
+    "PlanQuotaWeekOut",
     "PlanRulesCreate",
     "PlanRulesDay",
     "PlanRulesOut",

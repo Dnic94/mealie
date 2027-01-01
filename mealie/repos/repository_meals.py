@@ -1,8 +1,10 @@
+from collections.abc import Sequence
 from datetime import UTC, date, datetime
 from typing import Any
+from uuid import UUID
 
 from pydantic import UUID4, BaseModel
-from sqlalchemy import or_, select
+from sqlalchemy import Select, or_, select
 
 from mealie.core.exceptions import MealPlanEntriesChanged
 from mealie.db.models.household import GroupMealPlan
@@ -129,6 +131,34 @@ class RepositoryMeals(HouseholdRepositoryGeneric[PlanEntryOut, GroupMealPlan]):
         except Exception:
             self.session.rollback()
             raise
+
+    def get_dates_with_recipes(
+        self,
+        start_date: date,
+        end_date: date,
+        recipe_ids: Select[tuple[UUID]],
+        entry_type: PlanEntryType | None = None,
+        exclude_entry_id: int | None = None,
+    ) -> Sequence[date]:
+        """
+        The date of every entry, week entries included, that starts within the range and has one of the recipes.
+        A date occurs once per entry. `recipe_ids` is a select of recipe ids.
+        """
+        if not self.household_id:
+            raise Exception("household_id not set")
+
+        stmt = select(GroupMealPlan.date).where(
+            GroupMealPlan.date >= start_date,
+            GroupMealPlan.date <= end_date,
+            GroupMealPlan.household_id == self.household_id,
+            GroupMealPlan.recipe_id.in_(recipe_ids),
+        )
+        if entry_type is not None:
+            stmt = stmt.where(GroupMealPlan.entry_type == entry_type.value)
+        if exclude_entry_id is not None:
+            stmt = stmt.where(GroupMealPlan.id != exclude_entry_id)
+
+        return self.session.scalars(stmt).all()
 
     def get_today(self, tz=UTC) -> list[PlanEntryOut]:
         if not self.household_id:

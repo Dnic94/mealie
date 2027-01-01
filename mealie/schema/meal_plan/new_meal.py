@@ -44,6 +44,8 @@ class RandomPlanEntryCreate(MealieModel):
     date: date
     end_date: datetime.date | None = None
     entry_type: PlanEntryType = PlanEntryType.dinner
+    replace_entry_id: int | None = None
+    """The entry that the new one is meant to replace, so it doesn't count towards the weekly quotas"""
 
     _validate_end_date = field_validator("end_date")(validate_end_date)
 

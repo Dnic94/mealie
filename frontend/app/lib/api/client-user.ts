@@ -22,6 +22,7 @@ import { GroupReportsApi } from "./user/group-reports";
 import { ShoppingApi } from "./user/group-shopping-lists";
 import { MultiPurposeLabelsApi } from "./user/group-multiple-purpose-labels";
 import { GroupEventNotifierApi } from "./user/group-event-notifier";
+import { MealPlanQuotasApi } from "./user/group-mealplan-quotas";
 import { MealPlanRulesApi } from "./user/group-mealplan-rules";
 import { GroupDataSeederApi } from "./user/group-seeder";
 import { AIProvidersAPI } from "./user/group-ai-providers";
@@ -43,6 +44,7 @@ export class UserApiClient {
   public register: RegisterAPI;
   public mealplans: MealPlanAPI;
   public mealplanRules: MealPlanRulesApi;
+  public mealplanQuotas: MealPlanQuotasApi;
   public email: EmailAPI;
   public bulk: BulkActionsAPI;
   public groupMigration: GroupMigrationApi;
@@ -76,6 +78,7 @@ export class UserApiClient {
     this.register = new RegisterAPI(requests);
     this.mealplans = new MealPlanAPI(requests);
     this.mealplanRules = new MealPlanRulesApi(requests);
+    this.mealplanQuotas = new MealPlanQuotasApi(requests);
 
     // Group
     this.groupMigration = new GroupMigrationApi(requests);

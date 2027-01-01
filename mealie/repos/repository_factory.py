@@ -15,7 +15,7 @@ from mealie.db.models.household.events import GroupEventNotifierModel
 from mealie.db.models.household.household import Household
 from mealie.db.models.household.household_to_recipe import HouseholdToRecipe
 from mealie.db.models.household.invite_tokens import GroupInviteToken
-from mealie.db.models.household.mealplan import GroupMealPlan, GroupMealPlanRules
+from mealie.db.models.household.mealplan import GroupMealPlan, GroupMealPlanRules, MealPlanQuota
 from mealie.db.models.household.preferences import HouseholdPreferencesModel
 from mealie.db.models.household.recipe_action import GroupRecipeAction
 from mealie.db.models.household.shopping_list import (
@@ -64,6 +64,7 @@ from mealie.schema.household.invite_token import InviteTokenOut
 from mealie.schema.household.webhook import WebhookOut
 from mealie.schema.labels import MultiPurposeLabelOut
 from mealie.schema.meal_plan.new_meal import PlanEntryOut
+from mealie.schema.meal_plan.plan_quotas import PlanQuotaOut
 from mealie.schema.meal_plan.plan_rules import PlanRulesOut
 from mealie.schema.recipe import RecipeCommentOut, RecipeOut
 from mealie.schema.recipe.recipe_ingredient import IngredientFoodOut, IngredientUnitOut
@@ -477,6 +478,17 @@ class AllRepositories:
             PK_ID,
             GroupMealPlanRules,
             PlanRulesOut,
+            group_id=self.group_id,
+            household_id=self.household_id,
+        )
+
+    @cached_property
+    def meal_plan_quotas(self) -> HouseholdRepositoryGeneric[PlanQuotaOut, MealPlanQuota]:
+        return HouseholdRepositoryGeneric(
+            self.session,
+            PK_ID,
+            MealPlanQuota,
+            PlanQuotaOut,
             group_id=self.group_id,
             household_id=self.household_id,
         )

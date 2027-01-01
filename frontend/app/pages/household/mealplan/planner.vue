@@ -164,6 +164,7 @@
       />
     </div>
     <v-divider class="my-4" />
+    <MealPlanQuotaStatus :range="visibleRange" :mealplans="mealplans" />
     <div>
       <NuxtPage
         :mealplans="plans"
@@ -178,6 +179,7 @@
 <script setup lang="ts">
 import { addDays, addWeeks, differenceInCalendarDays, format, isSameDay, isValid, parseISO } from "date-fns";
 import GroupMealPlanCalendarDialog from "~/components/Domain/Household/GroupMealPlanCalendarDialog.vue";
+import MealPlanQuotaStatus from "~/components/Domain/Mealplan/MealPlanQuotaStatus.vue";
 import RecipeDialogAddToShoppingList from "~/components/Domain/Recipe/RecipeDialogAddToShoppingList.vue";
 import { useAddToShoppingListDialog } from "~/composables/shopping-list-page/use-add-to-shopping-list-dialog";
 import type { MealsByDate } from "~/composables/use-group-mealplan";
